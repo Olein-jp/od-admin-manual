@@ -1,0 +1,152 @@
+name: プラグイン検証
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: PHP・依存・配布 ZIP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@34a5396826718e0013f08e3e639d1c315d5f6b23 # 2.35.0
+        with:
+          php-version: '8.3'
+          extensions: fileinfo, mbstring, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Composer 設定と依存を確認
+        run: |
+          php --version
+          composer validate --strict
+          composer install --no-interaction --prefer-dist
+      - name: PHP 構文と WPCS
+        run: |
+          git ls-files -z -- '*.php' | xargs -0 -n 1 php -l
+          composer lint
+      - name: PHPUnit
+        run: composer test
+      - name: Composer 監査
+        if: ${{ !cancelled() }}
+        run: composer audit --locked
+      - name: 配布 ZIP を作成して内容を確認
+        run: |
+          version=$(sed -nE 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/p' od-admin-manual.php)
+          bash scripts/package-release.sh "$version"
+          unzip -tq dist/od-admin-manual.zip
+          python3 scripts/verify-release-zip.py dist/od-admin-manual.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: verification-zip
+          path: dist/od-admin-manual.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  wordpress:
+    name: WordPress ${{ matrix.wordpress }} / PHP ${{ matrix.php }}
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        wordpress: ['7.2']
+        php: ['8.3', '8.4']
+    env:
+      OD_MANUAL_TEST_URL: http://localhost:8888
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: verification-zip
+          path: dist
+      - name: Node.js 依存を準備
+        run: npm ci
+      - name: 検証専用の保存先を確保
+        run: |
+          test_dir=$(mktemp -d "$RUNNER_TEMP/od-manual.XXXXXX")
+          {
+            echo "WP_ENV_HOME=$test_dir/wp-env"
+            echo "WP_ENV_CONFIG=$test_dir/ci.wp-env.json"
+          } >> "$GITHUB_ENV"
+      - name: 隔離サイトと検証アカウントを準備
+        id: site
+        env:
+          WORDPRESS_VERSION: ${{ matrix.wordpress }}
+          PHP_SERIES: ${{ matrix.php }}
+        run: bash scripts/prepare-test-site.sh
+      - name: HTTP 統合テスト
+        id: http
+        run: python3 -m unittest discover -v -s tests/Integration
+      - name: Chromium とサンプル ZIP を準備
+        id: browser
+        if: ${{ !cancelled() && steps.site.outcome == 'success' }}
+        run: |
+          npm run env:cli -- --config="$WP_ENV_CONFIG" language core install ja
+          npm run env:cli -- --config="$WP_ENV_CONFIG" user update manual-editor --locale=ja
+          npx playwright install --with-deps chromium
+          bash scripts/package-example.sh
+      - name: Playwright
+        id: e2e
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run test:e2e -- --workers=1 --trace=retain-on-failure
+      - name: WordPress のログを収集
+        if: ${{ always() && steps.site.outcome != 'skipped' }}
+        run: |
+          mkdir -p test-results
+          node_modules/.bin/wp-env logs --config="$WP_ENV_CONFIG" --no-watch > test-results/wordpress.log 2>&1 || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ always() }}
+        with:
+          name: verification-logs-wp${{ matrix.wordpress }}-php${{ matrix.php }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: 検証結果と対象外の項目を記録
+        if: ${{ always() }}
+        env:
+          SITE_RESULT: ${{ steps.site.outcome }}
+          HTTP_RESULT: ${{ steps.http.outcome }}
+          E2E_RESULT: ${{ steps.e2e.outcome }}
+        run: |
+          {
+            echo '### 自動検証の結果'
+            echo "- 隔離サイトの準備・実測: ${SITE_RESULT:-skipped}"
+            echo "- HTTP 統合: ${HTTP_RESULT:-skipped}"
+            echo "- Playwright: ${E2E_RESULT:-skipped}"
+            echo '- 未実施: 更新・アンインストール、テーマ切替、依存競合、実ホスティング、支援技術による手動確認など。詳細は docs/testing.md を参照。'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  coverage:
+    name: 検証範囲の記録
+    needs: [package, wordpress]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: ジョブの実行結果を記録
+        env:
+          PACKAGE_RESULT: ${{ needs.package.result }}
+          WORDPRESS_RESULT: ${{ needs.wordpress.result }}
+        run: |
+          {
+            echo '### 検証ジョブ'
+            echo "- PHP・依存・配布 ZIP: $PACKAGE_RESULT"
+            echo "- WordPress・HTTP 統合・Playwright: $WORDPRESS_RESULT"
+            echo '- skipped は前提となるジョブまたはステップの未成功による未実行。'
+          } >> "$GITHUB_STEP_SUMMARY"
