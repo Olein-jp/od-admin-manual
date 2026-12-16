@@ -20,6 +20,32 @@
 
 下表は製品版に必要なすべての受け入れ条件。MVP で実行した範囲は末尾に記録する。
 
+## GitHub Actions の検証
+
+[プラグイン検証](../.github/workflows/verify.yml) は Pull Request、`main` への push、手動実行に対応する。PHP 8.3 で構文、WPCS、PHPUnit、ロック済み依存の監査を実行する。配布スクリプトで作った ZIP を開き、構成、ソースファイル、実行時依存を照合する。同じ ZIP を WordPress 7.2 の隔離サイトに導入し、PHP 8.3 と 8.4 で HTTP 統合と Chromium の Playwright を実行する。WordPress の最新安定版が変わった場合は、リリース候補の確認時に下限版と最新安定版をマトリクスに指定する。
+
+Actions の各実行の **Summary** には WordPress と Web 側 PHP の実測値、サイト準備・HTTP 統合・Playwright の成否と未実行が表示される。CLI 側 PHP の実測値とテスト件数は各ステップのログで確認できる。配布 ZIP、WordPress のログ、失敗した Playwright のトレースは Actions の成果物に7日間保存する。検証ワークフローの権限はリポジトリの読み取りに限定しており、ZIP は検証用の成果物として扱う。
+
+CI の F-017 の検証範囲は、単体・HTTP 統合の T-001〜012 の一部、Playwright の T-012・T-016 の一部、配布 ZIP の構成・新規導入（T-014）、WordPress/PHP の組み合わせ・監査・日英表示（T-015 の一部）。T-013 のライフサイクル、T-014 の更新経路、T-015 のテーマ切替・依存競合・実ホスティング、および各テスト ID の残りの条件は候補版で別途確認する。T-017 の支援技術による任意の確認もこの CI の範囲外。
+
+ローカルで同じサイトを準備するには、`npm ci` と配布 ZIP の作成後、Docker を起動して次を実行する。ポート番号は空いているものを選ぶ。設定と保存先は実行ごとに新規作成する。
+
+```bash
+test_dir=$(mktemp -d)
+export WP_ENV_HOME="$test_dir/wp-env"
+export WP_ENV_CONFIG="$test_dir/ci.wp-env.json"
+export OD_MANUAL_TEST_URL=http://localhost:8892
+export WORDPRESS_VERSION=7.2 PHP_SERIES=8.3
+bash scripts/prepare-test-site.sh
+python3 -m unittest discover -v -s tests/Integration
+npm run env:cli -- --config="$WP_ENV_CONFIG" language core install ja
+npm run env:cli -- --config="$WP_ENV_CONFIG" user update manual-editor --locale=ja
+bash scripts/package-example.sh
+npx playwright install chromium
+npm run test:e2e -- --workers=1 --trace=retain-on-failure
+npm run env:stop -- --config="$WP_ENV_CONFIG"
+```
+
 ## 受け入れテスト
 
 | ID | 機能ID | 手段と成功条件 | 1.0.0 |
