@@ -22,6 +22,15 @@ VIEWER = "/wp-admin/admin.php?page=od-admin-manual"
 POST = "/wp-admin/admin-post.php"
 EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "manual"
 IMAGE = (EXAMPLE / "images/login.png").read_bytes()
+IMAGE_FIXTURE = Path(__file__).resolve().parents[1] / "Fixtures" / "image-formats"
+IMAGE_MIME_TYPES = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "gif": "image/gif",
+    "webp": "image/webp",
+    "avif": "image/avif",
+}
 
 
 def key(path):
@@ -103,6 +112,10 @@ def fixture():
         for file in EXAMPLE.rglob("*"):
             if file.is_file():
                 destination.write(file, "manual/" + file.relative_to(EXAMPLE).as_posix())
+        destination.write(IMAGE_FIXTURE / "image-formats.md", "manual/image-formats.md")
+        for extension in IMAGE_MIME_TYPES:
+            path = f"images/sample.{extension}"
+            destination.write(IMAGE_FIXTURE / path, f"manual/{path}")
         destination.writestr("manual/images/private.png", IMAGE)
         destination.writestr(
             "manual/private.md",
@@ -191,6 +204,31 @@ class ManualIntegrationTest(unittest.TestCase):
             self.assertEqual(404, editor.request(endpoint + key("images/private.png"))[0])
             self.assertEqual(200, admin.request(endpoint + key("images/private.png"))[0])
             self.assertEqual(404, subscriber.request(endpoint + key("images/login.png"))[0])
+
+        anonymous = Site()
+        for extension, mime in IMAGE_MIME_TYPES.items():
+            path = f"images/sample.{extension}"
+            image_url = endpoint + key(path)
+            with self.subTest("T-005/T-006 画像形式と認可", extension=extension):
+                status, headers, payload, _ = admin.request(image_url)
+                self.assertEqual(200, status)
+                self.assertEqual(mime, headers["Content-Type"])
+                self.assertEqual((IMAGE_FIXTURE / path).read_bytes(), payload)
+                self.assertEqual("nosniff", headers["X-Content-Type-Options"])
+                self.assertIn("no-store", headers["Cache-Control"])
+                for visitor in (anonymous, editor, subscriber):
+                    self.assertEqual(404, visitor.request(image_url)[0])
+
+            with self.subTest("T-008 拡張子と実形式の不一致", extension=extension):
+                actual = "gif" if extension == "png" else "png"
+                mismatched = BytesIO()
+                with ZipFile(mismatched, "w") as destination:
+                    destination.write(IMAGE_FIXTURE / "image-formats.md", "image-formats.md")
+                    destination.write(IMAGE_FIXTURE / f"images/sample.{actual}", path)
+                status, _, response, _ = admin.upload([("mismatch.zip", mismatched.getvalue())])
+                self.assertEqual(200, status)
+                self.assertIn(b"The package contains an unsupported file or image format.", response)
+                self.assertNotIn(b"Import preview", response)
 
         with self.subTest("T-008/T-009 失敗時の保持と原文の往復"):
             self.assertIn(b"invalid YAML", admin.upload([("broken.md", b"---\norder: [0,\n---\n# Bad")])[2])
