@@ -27,7 +27,7 @@ with ZipFile(sys.argv[1]) as archive:
                 sys.exit(f"配布 ZIP に同じファイルが重複しています。 {relative}")
             files.add(relative)
 
-    bundled_sources = {path for path in files if not path.startswith("vendor/")}
+    bundled_sources = {path for path in files if not path.startswith("vendor-scoped/")}
     if bundled_sources != source_files:
         sys.exit(
             f"配布 ZIP の構成が不正です。 不足 {sorted(source_files - bundled_sources)}、"
@@ -37,20 +37,20 @@ with ZipFile(sys.argv[1]) as archive:
         if archive.read(f"{slug}/{path}") != (root / path).read_bytes():
             sys.exit(f"配布 ZIP のファイルが作業ツリーと一致しません。 {path}")
 
-    installed = json.loads(archive.read(f"{slug}/vendor/composer/installed.json"))
+    installed = json.loads(archive.read(f"{slug}/vendor-scoped/composer/installed.json"))
     lock = json.loads((root / "composer.lock").read_text())
     expected = {package["name"]: package["version"] for package in lock["packages"]}
     actual = {package["name"]: package["version"] for package in installed["packages"]}
     if actual != expected or installed.get("dev") is not False:
         sys.exit("配布 ZIP の Composer 依存がロック済みの本番依存と一致しません。")
 
-    vendor_roots = {"vendor/autoload.php", "vendor/composer/"}
+    vendor_roots = {"vendor-scoped/autoload.php", "vendor-scoped/composer/"}
     vendor_roots.update(
-        f"vendor/{package['name']}/" for package in installed["packages"]
+        f"vendor-scoped/{package['name']}/" for package in installed["packages"]
         if package["type"] != "metapackage"
     )
     vendor_binaries = {
-        f"vendor/bin/{PurePosixPath(binary).name}"
+        f"vendor-scoped/bin/{PurePosixPath(binary).name}"
         for package in lock["packages"]
         for binary in package.get("bin", [])
     }
@@ -60,7 +60,7 @@ with ZipFile(sys.argv[1]) as archive:
         sys.exit("配布 ZIP に Composer の実行時ファイルが不足しています。")
     for path in files - bundled_sources:
         vendor, owner, *rest = PurePosixPath(path).parts
-        if path == "vendor/autoload.php" or owner == "composer" or path in vendor_binaries:
+        if path == "vendor-scoped/autoload.php" or owner == "composer" or path in vendor_binaries:
             continue
         if not rest or f"{vendor}/{owner}/{rest[0]}/" not in vendor_roots:
             sys.exit(f"配布 ZIP に想定外の Composer ファイルがあります。 {path}")

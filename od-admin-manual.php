@@ -18,7 +18,7 @@
 
 namespace OleinDesign\AdminManual;
 
-use Inc2734\WP_GitHub_Plugin_Updater\Bootstrap;
+use OleinDesign\AdminManual\Vendor\Inc2734\WP_GitHub_Plugin_Updater\Bootstrap;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const VERSION = '0.0.0';
 
-$autoload = __DIR__ . '/vendor/autoload.php';
+$autoload = __DIR__ . '/vendor-scoped/autoload.php';
 if ( ! is_readable( $autoload ) ) {
 	add_action(
 		'admin_notices',

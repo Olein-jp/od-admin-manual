@@ -31,7 +31,7 @@
 
 配布方式は **既存の実装あり、GitHub 上での初回実行は未確認**。[release.yml](../.github/workflows/release.yml) は `X.Y.Z` タグの push で起動し、`contents: write` を持つ GitHub Actions のトークンで GitHub Release と ZIP アセットを作成する。ブランチによるフィルターはない。公開作業では対象コミット・タグ・ブランチと承認範囲を確認する。[GitHub Releases](https://github.com/Olein-jp/od-admin-manual/releases)
 
-1. ローカルの梱包だけを試す場合は、ルートで `bash scripts/package-release.sh 0.0.0` を実行する。引数は対象コードのヘッダー `Version` と一致させる。ローカルの `dist/od-admin-manual.zip` に書き出す。配布対象の追加は [梱包スクリプト](../scripts/package-release.sh) の対象に反映する。
+1. ローカルの梱包だけを試す場合は、ルートで開発依存を含む `composer install` を実行し、続けて `bash scripts/package-release.sh 0.0.0` を実行する。引数は対象コードのヘッダー `Version` と一致させる。ローカルの `dist/od-admin-manual.zip` に書き出す。ZIP の `vendor-scoped/` にはロック済みの実行時依存を分離して入れる。配布対象の追加は [梱包スクリプト](../scripts/package-release.sh) の対象に反映する。
 2. 梱包時はヘッダー、内部バージョン定数、`readme.txt` の `Stable tag`、タグをスクリプトで照合する。製品候補では `CHANGELOG.md` と版付き ZIP 名もそろえる。`Tested up to` は WordPress の実測に基づく表記として管理する。
 3. [検証計画](testing.md) の必須項目と ZIP の内容・実インストールを確認する。配布名の決定、保存データを持つ旧版からの更新、主要環境での検証を完了する。GitHub Releases の公開につながるタグの push も、WordPress.org への申請も、明示承認を得てから行う。
 

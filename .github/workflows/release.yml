@@ -22,8 +22,12 @@ jobs:
       - uses: shivammathur/setup-php@34a5396826718e0013f08e3e639d1c315d5f6b23 # 2.35.0
         with:
           php-version: '8.4'
+          extensions: fileinfo, mbstring, zip
           tools: composer:v2
           coverage: none
+
+      - name: 梱包用の開発依存を準備
+        run: composer install --no-scripts --no-interaction --prefer-dist
 
       - name: 配布用 ZIP を作成
         run: bash scripts/package-release.sh "$GITHUB_REF_NAME"

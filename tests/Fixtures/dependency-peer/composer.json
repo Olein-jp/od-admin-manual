@@ -1,0 +1,8 @@
+{
+  "require": {
+    "erusev/parsedown": "1.8.0",
+    "inc2734/wp-github-plugin-updater": "3.0.0",
+    "league/commonmark": "2.8.2",
+    "symfony/yaml": "6.4.38"
+  }
+}
