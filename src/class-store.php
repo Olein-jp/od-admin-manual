@@ -167,6 +167,9 @@ final class Store {
 				time()
 			)
 		);
+		if ( false === $changed ) {
+			throw new DomainException( 'storage' );
+		}
 		return $changed > 0;
 	}
 

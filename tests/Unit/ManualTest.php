@@ -95,19 +95,60 @@ final class ManualTest extends TestCase {
 		);
 	}
 
-	public function test_archive_enforces_size_limits(): void {
-		$this->expectExceptionMessage( 'size' );
+	#[DataProvider( 'archive_limits' )]
+	public function test_archive_enforces_limits_at_the_boundary( string $key, array $entries, string $error ): void {
 		$this->with_zip(
-			array( 'start.md' => str_repeat( 'a', 48 ), 'other.md' => str_repeat( 'b', 48 ) ),
-			static fn( string $file ) => iterator_to_array( ( new Package( array_replace( Package::defaults(), array( 'total' => 90 ) ) ) )->archive( $file ) )
+			$entries,
+			function ( string $file ) use ( $key, $entries, $error ): void {
+				$size = array_map( 'strlen', $entries );
+				$limits = Package::defaults();
+				$limits[ $key ] = match ( $key ) {
+					'zip' => filesize( $file ),
+					'count' => count( $entries ),
+					'depth' => 2,
+					'total' => array_sum( $size ),
+					default => max( $size ),
+				};
+				$files = iterator_to_array( ( new Package( $limits ) )->archive( $file ) );
+				self::assertSame( array_values( $entries ), array_column( $files, 'payload' ) );
+
+				--$limits[ $key ];
+				$this->expectException( DomainException::class );
+				$this->expectExceptionMessage( $error );
+				iterator_to_array( ( new Package( $limits ) )->archive( $file ) );
+			}
 		);
 	}
 
-	public function test_archive_enforces_relative_file_paths(): void {
-		$this->expectExceptionMessage( 'path' );
+	public static function archive_limits(): array {
+		$markdown = array( 'start.md' => '# Start', 'chapter/next.md' => '# Next' );
+		$pixel = base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jGfsAAAAASUVORK5CYII=', true );
+		return array(
+			'ZIP' => array( 'zip', $markdown, 'size' ),
+			'ファイル数' => array( 'count', $markdown, 'size' ),
+			'深度' => array( 'depth', $markdown, 'path' ),
+			'Markdown' => array( 'markdown', $markdown, 'size' ),
+			'画像' => array( 'image', $markdown + array( 'pixel.png' => $pixel ), 'size' ),
+			'展開量' => array( 'total', $markdown, 'size' ),
+		);
+	}
+
+	#[DataProvider( 'invalid_archive_entries' )]
+	public function test_archive_rejects_invalid_entries( array $entries, string $error ): void {
+		$this->expectException( DomainException::class );
+		$this->expectExceptionMessage( $error );
 		$this->with_zip(
-			array( 'manual/../outside.md' => '# Example' ),
+			$entries,
 			static fn( string $file ) => iterator_to_array( ( new Package( Package::defaults() ) )->archive( $file ) )
+		);
+	}
+
+	public static function invalid_archive_entries(): array {
+		return array(
+			'親ディレクトリ' => array( array( 'manual/../outside.md' => '# Example' ), 'path' ),
+			'空のパス要素' => array( array( 'manual//start.md' => '# Example' ), 'path' ),
+			'ファイルと親階層の衝突' => array( array( 'start.md' => '# Start', 'start.md/next.md' => '# Next' ), 'path' ),
+			'対象外形式' => array( array( 'start.txt' => '# Example' ), 'format' ),
 		);
 	}
 
