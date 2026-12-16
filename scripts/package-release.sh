@@ -23,17 +23,24 @@ if [[ "$version" != "$stable_tag" || "$version" != "$internal_version" ]]; then
     exit 1
 fi
 
+changelog_version=$(awk '/^## / { print $2; exit }' CHANGELOG.md)
+if [[ "$version" != "$changelog_version" ]]; then
+    echo 'CHANGELOG.md の最新バージョンをプラグインヘッダーとそろえてください。' >&2
+    exit 1
+fi
+
+archive="$slug-$version.zip"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 plugin="$stage/$slug"
 mkdir -p "$plugin" dist
 
-cp "$slug.php" uninstall.php LICENSE readme.txt "$plugin/"
+cp "$slug.php" uninstall.php LICENSE readme.txt CHANGELOG.md "$plugin/"
 cp -R src assets templates languages "$plugin/"
 bash scripts/build-runtime.sh "$plugin"
 
 (
     cd "$stage"
-    zip -qr "$slug.zip" "$slug" -x '*/.github/*'
+    zip -qr "$archive" "$slug" -x '*/.github/*'
 )
-mv "$stage/$slug.zip" "dist/$slug.zip"
+mv "$stage/$archive" "dist/$archive"

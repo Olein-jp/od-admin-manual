@@ -29,15 +29,13 @@ composer test
 
 タグを GitHub にプッシュすると公開が始まるため、公開の明示承認を得てから実施してください。製品版の配布条件と版管理は [保守資料](docs/maintenance.md) を参照してください。
 
-1. [od-admin-manual.php](od-admin-manual.php) の `Version` を更新し、コミットします。
-2. そのコミットに、`0.0.0` や `0.0.1` のようなヘッダーと同じバージョンをタグ付けし、GitHub にプッシュします。初回の例は `git tag 0.0.0`、`git push origin refs/tags/0.0.0` です。
-3. GitHub Actions が本番用の Composer 依存関係を同梱した `od-admin-manual.zip` を作成し、[GitHub Releases](https://github.com/Olein-jp/od-admin-manual/releases) に公開します。
-
-ZIP は開発依存を含む `composer install` の後、`bash scripts/package-release.sh 0.0.0` でローカルでも作成できます。コマンドには、対象コミットの `Version` と同じ値を渡します。配布するファイルやディレクトリが増えたときは、スクリプトのコピー対象に追加してください。
+1. [od-admin-manual.php](od-admin-manual.php) の `Version` と `VERSION`、[readme.txt](readme.txt) の `Stable tag`、[変更履歴](CHANGELOG.md) の版をそろえます。`Tested up to` には実測した WordPress の系列を記載します。
+2. `composer install` の後、`bash scripts/package-release.sh 1.0.0` で `dist/od-admin-manual-1.0.0.zip` を作成し、[検証計画](docs/testing.md#issue-9-の配布と更新の検証) に従って確認します。
+3. 公開の明示承認を得てから、検証済みコミットにヘッダーの版と同じタグを設定し、GitHub に push します。GitHub Actions が同じ名前の ZIP を生成し、[GitHub Releases](https://github.com/Olein-jp/od-admin-manual/releases) の唯一のアセットとして公開します。
 
 ## WordPress でのインストールと更新
 
-1. 初回は GitHub Releases のアセット `od-admin-manual.zip` をダウンロードします。
+1. 初回は GitHub Releases のアセットから、`od-admin-manual-1.0.0.zip` のような版付き ZIP をダウンロードします。
 2. WordPress 管理画面の **プラグイン → 新規プラグインを追加 → プラグインのアップロード** から ZIP をインストールし、有効化します。
 3. 新しいリリースの公開後に **ダッシュボード → 更新 → もう一度確認する** を実行すると、利用可能な更新が表示されます。**プラグイン** 画面からも更新できます。
 

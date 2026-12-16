@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
 slug = "od-admin-manual"
-source_files = {f"{slug}.php", "uninstall.php", "LICENSE", "readme.txt"}
+source_files = {f"{slug}.php", "uninstall.php", "LICENSE", "readme.txt", "CHANGELOG.md"}
 for directory in ("assets", "languages", "src", "templates"):
     source_files.update(
         path.relative_to(root).as_posix()
