@@ -295,3 +295,12 @@ bash scripts/package-example.sh
 OD_MANUAL_TEST_URL=http://localhost:<専用ポート> \
   python3 tests/Integration/verify_admin_update.py 0.0.0 1.0.1 dist/od-admin-manual-example.zip
 ```
+
+公開後、WordPress 7.2 の隔離サイトで、GitHub Releases の公開 ZIP を使って次の更新を確認した。いずれも「今すぐ更新」が成功し、別リクエストで 1.0.1 が有効であることを確認した。エクスポートした Markdown と画像は入力とバイト単位で一致し、閲覧設定とページ・画像の認可も維持された。
+
+| 更新元 | PHP（Web / CLI） | 結果 |
+| --- | --- | --- |
+| 0.0.0 | 8.3.37 / 8.3.37 | PASS |
+| 1.0.0 | 8.4.28 / 8.4.28 | PASS |
+
+タグ `1.0.1` のコミットは `8c94f4364bd920e10fb59053c8df29e69776392b`。公開アセットは版付き ZIP 1件で、SHA-256 は `2e11fe1283d98f06e0df81bd2ebfaeda56953a5062af5414575e2df48684e18b`。ZIP の整合性・構成検査（495ファイル、実行時依存12件）と GitHub API のダイジェスト照合は成功。[候補の CI](https://github.com/Olein-jp/od-admin-manual/actions/runs/49824632643) · [リリースジョブ](https://github.com/Olein-jp/od-admin-manual/actions/runs/49825370321) · [公開リリース](https://github.com/Olein-jp/od-admin-manual/releases/tag/1.0.1)
