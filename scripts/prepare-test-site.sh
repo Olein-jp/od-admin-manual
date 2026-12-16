@@ -19,12 +19,16 @@ if [[ "$WP_ENV_CONFIG" != /* || -e "$WP_ENV_CONFIG" ]]; then
     echo '検証設定には新規ファイルの絶対パスを指定してください。' >&2
     exit 1
 fi
-test -f dist/od-admin-manual.zip
+if [[ $# -ne 1 || ! -f "$1" ]]; then
+    echo '検証する配布 ZIP を1つ指定してください。' >&2
+    exit 1
+fi
+archive=$(basename "$1")
 
 fixtures=$(mktemp -d "$(dirname "$WP_ENV_CONFIG")/od-manual-fixtures.XXXXXX")
 chmod 755 "$fixtures"
 export OD_MANUAL_FIXTURES="$fixtures"
-cp dist/od-admin-manual.zip "$fixtures/"
+cp "$1" "$fixtures/"
 cat > "$fixtures/runtime.php" <<'PHP'
 <?php
 require dirname( __DIR__, 2 ) . '/wp-includes/version.php';
@@ -59,7 +63,7 @@ fi
 
 "${wp_cli[@]}" core version
 "${wp_cli[@]}" eval 'echo "PHP (CLI): ", PHP_VERSION, PHP_EOL;'
-"${wp_cli[@]}" plugin install /var/www/html/wp-content/ci-fixtures/od-admin-manual.zip --activate
+"${wp_cli[@]}" plugin install "/var/www/html/wp-content/ci-fixtures/$archive" --activate
 for role in editor author contributor subscriber admin custom; do
     wp_role="$role"
     if [[ "$role" == admin ]]; then

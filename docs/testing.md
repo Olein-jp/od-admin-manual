@@ -16,7 +16,7 @@
 - HTTP 統合テストは、次節の手順で英語の専用 wp-env にプラグイン・検証用アカウント・対照用の通常投稿を準備し、`OD_MANUAL_TEST_URL=http://localhost:<専用ポート> python3 -m unittest discover -v -s tests/Integration` で実行する。原稿の登録や設定・削除を行うため、普段使う開発サイトと分離する。[登録・設定の HTTP 統合テスト](../tests/Integration/test_manual.py) · [認可・公開経路の HTTP 統合テスト](../tests/Integration/test_access.py)
 - Playwright は `bash scripts/package-example.sh` で入力 ZIP を生成し、隔離サイトに `wp language core install ja` を実行して `manual-editor` のユーザー設定 `locale` を `ja` にする。`npx playwright install chromium` の後、`OD_MANUAL_TEST_URL=http://localhost:<専用ポート> npm run test:e2e`。インストール済みの Chrome を使う場合は `OD_MANUAL_BROWSER_CHANNEL=chrome` を指定できる。[ブラウザテスト](../tests/E2E/manual.spec.mjs)
 - 配布 ZIP とサンプル ZIP の出力先は `dist/`。検証サイトには配布 ZIP を直接入れ、開発依存なしで有効化と主要な操作を確認する。
-- [更新経路のテスト](../tests/Integration/verify-upgrade.php) は、検証サイトの `wp-content/od-admin-manual-packages/` にサンプル ZIP と `fixture-update.zip` を置き、`wp eval-file` で実行する。更新フィクスチャは配布 ZIP のヘッダー、内部定数、Stable tag を `0.0.1` にそろえたものを用意する。GitHub の応答とダウンロードを模擬し、実際の WordPress 一括更新でプラグインファイルが入れ替わる。
+- [更新経路のテスト](../tests/Integration/verify-upgrade.php) は、検証サイトの `wp-content/od-admin-manual-packages/` にサンプル ZIP と更新先の版付き ZIP を置き、`wp eval-file` で実行する。`wp eval-file` の引数に更新先の版を指定する。GitHub の応答とダウンロードを模擬し、実際の WordPress 一括更新でプラグインファイルが入れ替わる。
 
 下表は製品版に必要なすべての受け入れ条件。MVP で実行した範囲は末尾に記録する。
 
@@ -36,7 +36,7 @@ export WP_ENV_HOME="$test_dir/wp-env"
 export WP_ENV_CONFIG="$test_dir/ci.wp-env.json"
 export OD_MANUAL_TEST_URL=http://localhost:8892
 export WORDPRESS_VERSION=7.2 PHP_SERIES=8.3
-bash scripts/prepare-test-site.sh
+bash scripts/prepare-test-site.sh dist/od-admin-manual-1.0.0.zip
 python3 -m unittest discover -v -s tests/Integration
 npm run env:cli -- --config="$WP_ENV_CONFIG" language core install ja
 npm run env:cli -- --config="$WP_ENV_CONFIG" user update manual-editor --locale=ja
@@ -219,3 +219,20 @@ npm run env:cli -- --config="$config" option update active_plugins \
   '["od-admin-manual/od-admin-manual.php","dependency-peer/dependency-peer.php"]' --format=json
 npm run env:cli -- --config="$config" eval-file "$script"
 ```
+
+## Issue #9 の配布と更新の検証
+
+F-017・T-014 の検証では、新規サイト2つと更新用サイト1つを、個別の wp-env と DB で用意する。
+
+1. [保守資料の梱包手順](maintenance.md#版管理と配布) で `dist/od-admin-manual-1.0.0.zip` を作成し、整合性・構成・依存を確認する。
+2. 新規導入用の各サイトで、`scripts/prepare-test-site.sh dist/od-admin-manual-1.0.0.zip` を実行する。梱包済み ZIP からのインストール、有効化、管理画面の主要操作を確認する。
+3. `gh release download 0.0.0 --repo Olein-jp/od-admin-manual --pattern od-admin-manual.zip --dir <一時ディレクトリ>` で旧版のアセットを取得し、更新用サイトの準備スクリプトにこの ZIP を渡す。再現時は [公開済みリリース](https://github.com/Olein-jp/od-admin-manual/releases/tag/0.0.0) と照合する。
+4. `bash scripts/package-example.sh` を実行する。生成したサンプル ZIP と版付き製品 ZIP を更新用サイトの `wp-content/od-admin-manual-packages/` に、[verify-upgrade.php](../tests/Integration/verify-upgrade.php) を同サイトの WP-CLI から参照できる場所に配置する。`wp eval-file <検証スクリプトのパス> 1.0.0` を実行する。模擬 Release 応答に版付き ZIP を1件含め、選ばれた URL、更新後のヘッダーと有効状態、マニュアル原文・画像・権限情報と設定の一致を確認する。別の WordPress リクエストで新しい版が読み込まれることを確認する。
+
+2026-12-16 に `1e2e243` を起点とする Issue #9 の作業ツリーで実施した。WordPress は 7.2（下限と、同日確認した最新安定版が一致）。`Tested up to` は実測どおり 7.2。新規導入は PHP 8.3.37 と 8.4.28、更新は PHP 8.3.37 で成功した（Web・CLI 同版）。[WordPress 公式バージョン API](https://api.wordpress.org/core/version-check/1.7/)
+
+- ZIP の整合性と構成検査は成功。494 ファイル、ロック済み実行時依存12件で、開発依存は含まれない。ZIP の SHA-256 は `5f0f8a403b98b1cb69ced0cb2ddd4a34bfa4ce90aaaf478a1f683b96645bc31c`。
+- 公開済み `0.0.0` から `1.0.0` の検出と適用に成功。マニュアル原文、画像、権限情報、有効状態、設定を維持し、更新後の別の CLI リクエストで `1.0.0` が読み込まれることを確認した。
+- PHP 構文、WPCS、Composer 監査、PHPUnit（22件・138アサーション）は成功。不一致のタグ指定 `0.0.0` は梱包時に拒否した。
+- 製品 ZIP を導入した両環境で、HTTP 統合テストは各8件、Chromium の Playwright は各3件成功。別サイトへの復元も双方向で確認した。
+- リリースタグの付与・push と公開後の実アセットの確認は、製品候補の検証（Issue #10）と公開承認の後に実施する。

@@ -17,7 +17,7 @@ $peer_root    = realpath( dirname( WP_PLUGIN_DIR . '/' . $peer ) );
 $release_url  = 'https://api.github.com/repos/Olein-jp/od-admin-manual/releases/latest';
 $content_url  = 'https://api.github.com/repos/Olein-jp/od-admin-manual/contents/od-admin-manual.php';
 $next_version = ( (int) OleinDesign\AdminManual\VERSION + 1 ) . '.0.0';
-$zip_url      = 'https://github.com/Olein-jp/od-admin-manual/releases/download/' . $next_version . '/od-admin-manual.zip';
+$zip_url      = 'https://github.com/Olein-jp/od-admin-manual/releases/download/' . $next_version . "/od-admin-manual-$next_version.zip";
 $required_php = '8.3';
 
 if ( 'local' !== wp_get_environment_type() || ! str_starts_with( home_url(), 'http://localhost:' )
