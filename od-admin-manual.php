@@ -4,7 +4,7 @@
  * Description: Publish a private Markdown manual in the WordPress dashboard.
  * Version: 0.0.0
  * Requires at least: 7.2
- * Requires PHP: 8.2
+ * Requires PHP: 8.3
  * Author: Koji Kuno
  * Author URI: https://olein-design.com
  * Update URI: https://github.com/Olein-jp/od-admin-manual

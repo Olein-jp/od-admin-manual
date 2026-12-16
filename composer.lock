@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "76fcc4df9f9e73e246a85dbd6ddd408d",
+    "content-hash": "01cd87c266827926b0d3b98279fd269a",
     "packages": [
         {
             "name": "dflydev/dot-access-data",
@@ -3085,14 +3085,14 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.2",
+        "php": ">=8.3",
         "ext-fileinfo": "*",
         "ext-mbstring": "*",
         "ext-zip": "*"
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.2.0"
+        "php": "8.3.0"
     },
     "plugin-api-version": "2.6.0"
 }

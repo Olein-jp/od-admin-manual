@@ -54,7 +54,7 @@ add_filter(
 		if ( $release_url === $url ) {
 			$body = wp_json_encode( array( 'tag_name' => '0.0.1', 'assets' => array( array( 'browser_download_url' => $zip_url ) ) ) );
 		} elseif ( $content_url === $url ) {
-			$body = wp_json_encode( array( 'content' => base64_encode( " * Requires at least: 7.2\n * Requires PHP: 8.2\n" ) ) );
+			$body = wp_json_encode( array( 'content' => base64_encode( " * Requires at least: 7.2\n * Requires PHP: 8.3\n" ) ) );
 		} elseif ( $zip_url === $url ) {
 			if ( ! empty( $request['stream'] ) && ! copy( $next_zip, $request['filename'] ) ) {
 				return new WP_Error( 'fixture_copy' );

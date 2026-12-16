@@ -5,7 +5,7 @@
 ## 実行環境と順序
 
 1. 対象コードと依存のロックファイルを特定する。ルートで `composer validate --strict`、`php -l od-admin-manual.php`、`composer lint` を実行する。PHP ファイルや設定が増えた場合は構文チェック対象を広げる。
-2. 実行用コピーまたは専用の `wp-env` 設定を用意し、既存サイトと別の `WP_ENV_HOME`、空きポート、対象プラグインのマッピングを確認する。各環境の `core` に検証対象版を明示し、`phpVersion` も指定する。最低 PHP 版の確定までは 8.2 を暫定候補とする。専用設定では全コマンドに同じ `--config` を渡す。日常開発コマンドは [保守資料](maintenance.md) を参照する。[wp-env 公式ガイド](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/)
+2. 実行用コピーまたは専用の `wp-env` 設定を用意し、既存サイトと別の `WP_ENV_HOME`、空きポート、対象プラグインのマッピングを確認する。各環境の `core` に検証対象版を明示し、`phpVersion` も指定する。PHP の下限は 8.3、代表版は 8.4 とする。専用設定では全コマンドに同じ `--config` を渡す。日常開発コマンドは [保守資料](maintenance.md) を参照する。[wp-env 公式ガイド](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/)
 3. WordPress 7.2 と検証時の最新安定版、確定した PHP 下限を確認する。Core 版が同一ならその旨を記録する。専用設定を使った場合は `npm run env:cli -- --config=<設定ファイル> core version` と `npm run env:cli -- --config=<設定ファイル> eval 'echo PHP_VERSION, PHP_EOL;'` で実測する。テストランナーが別サイトを使う場合は、その環境も測る。
 4. PHPUnit の単体、WordPress 統合、Playwright の順で実行する。サンプルおよびテスト専用アカウントで手動確認を補い、最後にローカル ZIP を生成して新規導入と更新を確認する。依存の `composer audit --locked` も公開前に実施する。
 5. コマンド、コミットまたは作業ツリー、WordPress/PHP の実測値、終了コードと実行件数、ログ位置、判定を記録する。データは検証専用のものを使い、後片付けは自分が作成した環境に限定する。
@@ -61,4 +61,35 @@
 | WordPress のライフサイクル | Twenty Fourteen と Twenty Twenty-Five への切替、無効化・再有効化で有効パッケージと派生情報が一致。配布 ZIP を使ったアンインストールで、既定の保持と明示設定時のテーブル・設定の削除を確認。T-013、T-015 の一部。 |
 | ZIP 導入と模擬更新 | ZIP の構成・整合性、PHP 8.2 での新規導入を確認。模擬 GitHub Release の `0.0.1` を WordPress の一括更新経路で適用し、有効状態、Markdown 原文、画像、設定、保存メタデータを照合した。T-014。 |
 
-未検証は、実際の GitHub Releases からの更新、ハイブリッドテーマ、他プラグインとの依存競合、スクリーンリーダーと複数ブラウザ、PNG 以外の画像全形式のブラウザ表示、実ホスティングでの最大サイズ・バックアップ運用。プレビュー期限経過後の WP-Cron による整理と、別サイトへのエクスポート ZIP 復元も未実測。製品版の配布 ZIP 名と公開判定は [保守資料](maintenance.md) を参照する。
+MVP 実測時点の未検証項目は、実際の GitHub Releases からの更新、ハイブリッドテーマ、他プラグインとの依存競合、スクリーンリーダーと複数ブラウザ、PNG 以外の画像全形式のブラウザ表示、実ホスティングでの最大サイズ・バックアップ運用。プレビュー期限経過後の WP-Cron による整理と、別サイトへのエクスポート ZIP 復元も未実測。製品版の配布 ZIP 名と公開判定は [保守資料](maintenance.md) を参照する。
+
+## Issue #1 の互換性検証
+
+2026-12-16、`c12cec7` を起点に PHP 下限を変更した開発版 `0.0.0` の作業ツリーで、F-017 と T-015 の実行環境・テーマ条件を検証した。下限と最新安定版はともに WordPress 7.2。最新安定版は WordPress 公式 API で同日 16:12 JST に確認した。[WordPress 公式 API](https://api.wordpress.org/core/version-check/1.7/) · [リリース一覧](https://wordpress.org/download/releases/)
+
+| WordPress | PHP（Web / CLI） | 導入・ZIP 登録とエクスポート | HTTP 統合 / Playwright |
+| --- | --- | --- | --- |
+| 7.2 | 8.3.37 / 8.3.37（下限系列） | PASS | 各1件 PASS |
+| 7.2 | 8.4.28 / 8.4.28（代表版） | PASS | 各1件 PASS |
+
+- 公式の WordPress 7.2 ZIP と PHP 版を指定し、個別の `WP_ENV_HOME` とポートを持つ wp-env 環境を2つ起動した。ローカル梱包で生成した `od-admin-manual.zip` を `wp plugin install /tmp/od-admin-manual.zip --activate` で導入した。Core と PHP は `wp core version`、`wp eval`、Web リクエストで実測した。
+- 両環境で Web 側の SAPI は `apache2handler`。拡張 `zip`、`mbstring`、`fileinfo` はすべて有効。MariaDB 12.3.4 で専用テーブルの InnoDB とセッションの `max_allowed_packet` 16 MiB を確認した。PHP の `upload_max_filesize` と `post_max_size`、WordPress の `wp_max_upload_size()` は各1 GiB。プラグインの ZIP 上限は20 MiB。登録と書き出しにはサンプルと HTTP 統合のフィクスチャを用いた。Docker での上限付近の検証は未実施。Local での追加結果を下に記録した。
+- `composer validate --strict`、`php -l od-admin-manual.php`、`composer lint`、`composer test`、`composer audit --locked`、`bash scripts/package-release.sh 0.0.0`、`unzip -tq dist/od-admin-manual.zip` は終了コード0。単体テストは PHP 8.4.8 で14件・60アサーション。Composer 監査の報告は0件。PHP 8.3.0 の解決条件でロック済み依存の版は同一だった。
+- 両環境で Twenty Twenty-Five 1.6 → Twenty Fourteen 4.6 → 検証用ハイブリッドテーマ → Twenty Twenty-Five の順に切り替えた。検証用テーマは Twenty Fourteen の子テーマに `theme.json` を追加したもの。WordPress API でテーマ方式を照合し、各切替後の閲覧、認可済み画像、アクティブなパッケージ ID、設定、エクスポート ZIP 内の全ファイルが一致した。プラグインの無効化・再有効化も成功し、`WP_DEBUG` 有効時の Web ログに PHP の警告・エラーは出なかった。
+- PHP 8.3.37 の環境で、`wp eval-file` による模擬更新も1件成功した。0.0.1 の検出と適用後に、原本、画像、権限情報、設定が一致した。
+- 実ホスティングでの導入、実効上限、想定する最大サイズでの ZIP 登録・書き出しは **BLOCKED**。専用の検証先がない。エックスサーバーと ConoHa WING の PHP 提供状況および導入先の確認手順は [保守資料](maintenance.md#ホスティング要件) に記録した。
+- T-015 の他プラグインとの依存競合と、製品版候補一式での検証は別途実施する。今回の結果は Issue #1 の検証範囲に適用する。
+
+### Local の構成での追加検証
+
+2026-12-16 に既存の Local サイトで使われているサービスの版と上限設定を確認し、同じ実行ファイルを使った一時サイトで F-010・F-011・F-017（T-008・T-009・T-015 の一部）を検証した。一時サイトは公式 WordPress 7.2 ZIP と空の MySQL データディレクトリから構築し、配布 ZIP を WP-CLI で導入した。
+
+| 項目 | 実測 |
+| --- | --- |
+| WordPress・Web サーバー | 7.2、nginx 1.26.1 |
+| PHP | 8.5.13（PHP-FPM）、`zip`・`mbstring`・`fileinfo` 有効 |
+| DB | MySQL 8.4.0、専用テーブルは InnoDB、セッションの `max_allowed_packet` は 1 GiB |
+| リクエスト上限 | nginx の本文上限 1000 MiB、PHP の `post_max_size` 1000 MiB、`upload_max_filesize` と `wp_max_upload_size()` は 300 MiB、画面表示の ZIP 上限は 20 MiB |
+| ZIP 登録と書き出し | 20,656,738 バイトの ZIP（各 10,328,143 バイトの PNG 2枚と Markdown）をプレビュー・確定し、閲覧を確認。21,137,473 バイトの ZIP は拒否され、直前のパッケージを保持。エクスポートした ZIP 内の全ファイルが入力とバイト単位で一致 |
+
+HTTP 検証は終了コード0。Local 同梱の WP-CLI に PHP 8.5 の非推奨通知が出た。Web でのプラグイン処理には PHP の警告・エラーがなかった。ホスティング事業者上での導入と制限値の実測は引き続き未実施。

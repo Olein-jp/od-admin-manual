@@ -4,7 +4,9 @@ WordPress の管理画面で、Markdown の運用マニュアルを閲覧・検�
 
 [使い方](docs/user-guide.md) · [マニュアルの書き方](docs/manual-format.md) · [要件](docs/requirements.md) · [検証計画](docs/testing.md)
 
-開発版は WordPress 7.2、PHP 8.2 以上を対象とし、PHP の `zip`、`mbstring`、`fileinfo` 拡張が必要です。初回製品版 `1.0.0` の正式保証対象はシングルサイトです。マルチサイトのネットワーク一括対応は対象外です。
+初回製品版 `1.0.0` は WordPress 7.2 以上、PHP 8.3 以上のシングルサイトを対象とします。PHP 8.4 を推奨します。PHP の `zip`、`mbstring`、`fileinfo` 拡張と、InnoDB でテーブルを作成・更新できる WordPress 用データベースが必要です。
+
+ZIP を登録する前に、プラグインの設定画面に表示されるアップロード上限と、サーバーのリクエストサイズおよび DB の `max_allowed_packet` を確認してください。導入先での照合手順は [保守資料](docs/maintenance.md#ホスティング要件) を参照してください。
 
 ## ローカル開発
 
