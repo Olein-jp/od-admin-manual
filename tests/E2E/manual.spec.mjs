@@ -22,7 +22,7 @@ async function login(page, username, password) {
 	await expect(page).toHaveURL(/wp-admin/);
 }
 
-test('T-012/T-016 タブレット、スマートフォン、キーボード、印刷、日本語表示', async ({ page, browser }) => {
+test('T-012/T-016 タブレット、スマートフォン、キーボード、印刷、日本語表示', async ({ page, browser, browserName }) => {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.setViewportSize({ width: 1360, height: 900 });
@@ -67,7 +67,8 @@ test('T-012/T-016 タブレット、スマートフォン、キーボード、�
 			const contents = narrow.getByRole('navigation', { name: 'Manual contents' });
 			await expect(contents).toBeHidden();
 			await narrow.keyboard.press('Space');
-			await narrow.keyboard.press('Tab');
+			// WebKit の既定設定では Option+Tab でリンクも含めて移動する。
+			await narrow.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
 			await expect(contents.getByRole('link', { name: 'はじめに' })).toBeFocused();
 			expect(await narrow.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 		} finally {
@@ -84,8 +85,10 @@ test('T-012/T-016 タブレット、スマートフォン、キーボード、�
 	await expect(navigation).toBeHidden();
 	await expect(page.locator('#adminmenumain')).toBeHidden();
 	await expect(page.getByRole('searchbox')).toBeHidden();
-	const pdf = await page.pdf();
-	expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
+	if (browser.browserType().name() === 'chromium') {
+		const pdf = await page.pdf();
+		expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
+	}
 	expect(errors).toEqual([]);
 
 	const locale = await browser.newContext();
@@ -97,6 +100,70 @@ test('T-012/T-016 タブレット、スマートフォン、キーボード、�
 		await expect(japanese.getByRole('searchbox', { name: 'マニュアルを検索' })).toBeVisible();
 	} finally {
 		await locale.close();
+	}
+});
+
+test('T-012/T-017 長い本文の移動先、表、コード、印刷とプレビュー警告', async ({ page, browser }) => {
+	const longWord = 'LongIdentifier'.repeat(16);
+	const source = [
+		'# Reading guide',
+		'## Overview',
+		...Array(40).fill('This paragraph describes how to use the manual.'),
+		'## Details',
+		'### Reference values',
+		'| Header | Value |\n| --- | --- |\n| Identifier | ' + longWord + ' |',
+		'```text\n' + longWord + '\n```',
+		'[Missing reference](./missing.md)',
+	].join('\n\n');
+
+	await login(page, 'admin', 'password');
+	await page.goto(url(settings));
+	await page.locator('#od-admin-manual-files').setInputFiles({
+		name: 'reading-guide.md',
+		mimeType: 'text/markdown',
+		buffer: Buffer.from(source),
+	});
+	await page.getByRole('button', { name: 'Preview import' }).click();
+	await expect(page.getByRole('heading', { name: 'Warnings' })).toBeVisible();
+	await expect(page.getByText('A linked page or path is unavailable.')).toBeVisible();
+	await page.getByRole('button', { name: 'Confirm import' }).click();
+	await expect(page.getByText('The manual was imported.')).toBeVisible();
+
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.goto(url(viewer));
+	const current = page.getByRole('navigation', { name: 'Manual contents' }).getByRole('link', { name: 'Reading guide' });
+	await current.click();
+	await expect(current).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('searchbox', { name: 'Search the manual' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Reading guide', level: 2 })).toBeVisible();
+
+	const link = page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Details', exact: true });
+	await link.focus();
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/#details$/);
+	const destination = page.getByRole('heading', { name: 'Details', level: 3 });
+	await expect(destination).toBeFocused();
+	await expect(destination).toBeInViewport();
+	await expect(page.getByRole('heading', { name: 'Reference values', level: 4 })).toBeVisible();
+	const header = page.getByRole('table').getByRole('columnheader', { name: 'Header' });
+	await expect(header).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+	await page.emulateMedia({ media: 'print' });
+	await expect(current).toBeHidden();
+	await expect(page.getByRole('navigation', { name: 'On this page' })).toBeHidden();
+	await expect(page.getByRole('table').getByRole('cell', { name: longWord })).toBeVisible();
+	expect(await header.evaluate((element) => {
+		const text = document.createRange();
+		text.selectNodeContents(element);
+		return text.getClientRects().length;
+	})).toBe(1);
+	const code = page.locator('.od-admin-manual-body pre');
+	await expect(code).toBeVisible();
+	expect(await code.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(await code.evaluate((element) => element.clientWidth));
+	if (browser.browserType().name() === 'chromium') {
+		const pdf = await page.pdf();
+		expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
 	}
 });
 
