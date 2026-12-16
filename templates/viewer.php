@@ -75,7 +75,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<?php endif; ?>
 				<?php elseif ( $view ) : ?>
 					<article>
-						<h2 id="<?php echo esc_attr( $view['title_id'] ?: 'od-admin-manual-article' ); ?>"><?php echo esc_html( $document['document']['title'] ); ?></h2>
+						<h2 id="<?php echo esc_attr( $view['title_id'] ?: 'od-admin-manual-article' ); ?>" tabindex="-1"><?php echo esc_html( $document['document']['title'] ); ?></h2>
 						<?php if ( '' !== $document['document']['description'] ) : ?>
 							<p class="od-admin-manual-description"><?php echo esc_html( $document['document']['description'] ); ?></p>
 						<?php endif; ?>

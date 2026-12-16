@@ -38,6 +38,15 @@ final class Markdown {
 				'allow_unsafe_links'      => false,
 				'max_nesting_level'       => 32,
 				'max_delimiters_per_line' => 1000,
+				'table'                   => array(
+					'wrap' => array(
+						'enabled'    => true,
+						'attributes' => array(
+							'class'    => 'od-admin-manual-table',
+							'tabindex' => '0',
+						),
+					),
+				),
 			)
 		);
 		$environment->addExtension( new CommonMarkCoreExtension() );
@@ -154,17 +163,21 @@ final class Markdown {
 			if ( $node instanceof Heading ) {
 				$label = self::text( $node );
 				$id    = self::unique_anchor( $label, $used );
-				if ( 1 === $node->getLevel() && $node === $document->firstChild() && $title === $label ) {
+				$level = $node->getLevel();
+				if ( 1 === $level && $node === $document->firstChild() && $title === $label ) {
 					$title_id = $id;
 					$node->detach();
 					continue;
 				}
 				$node->data->set( 'attributes/id', $id );
-				if ( in_array( $node->getLevel(), array( 2, 3 ), true ) ) {
+				$node->data->set( 'attributes/tabindex', '-1' );
+				// 管理画面の H1 と記事タイトルの H2 の下に本文の見出しを配置する。
+				$node->setLevel( min( 6, max( 3, $level + 1 ) ) );
+				if ( in_array( $level, array( 2, 3 ), true ) ) {
 					$toc[] = array(
 						'id'    => $id,
 						'label' => $label,
-						'level' => $node->getLevel(),
+						'level' => $level,
 					);
 				}
 			} elseif ( $node instanceof Link || $node instanceof Image ) {
