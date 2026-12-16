@@ -13,7 +13,7 @@
 ## MVP のテスト実行
 
 - 単体テストは `composer test`。[単体テスト](../tests/Unit/ManualTest.php) が Front Matter、順序、パス、ZIP の上限と形式を確認する。
-- HTTP 統合テストには、プラグインを有効化した専用 wp-env と既定の管理者に加え、`manual-editor`（編集者）、`manual-subscriber`（購読者）、`manual-admin`（管理者）を用意する。3ユーザーの検証専用パスワードは `manual-test-pass`。英語の新規サイトで `OD_MANUAL_TEST_URL=http://localhost:<専用ポート> python3 tests/Integration/test_manual.py` を実行する。原稿の登録や設定・削除を行うため、普段使う開発サイトと分離する。[HTTP 統合テスト](../tests/Integration/test_manual.py)
+- HTTP 統合テストは、次節の手順で英語の専用 wp-env にプラグイン・検証用アカウント・対照用の通常投稿を準備し、`OD_MANUAL_TEST_URL=http://localhost:<専用ポート> python3 -m unittest discover -v -s tests/Integration` で実行する。原稿の登録や設定・削除を行うため、普段使う開発サイトと分離する。[登録・設定の HTTP 統合テスト](../tests/Integration/test_manual.py) · [認可・公開経路の HTTP 統合テスト](../tests/Integration/test_access.py)
 - Playwright は `bash scripts/package-example.sh` で入力 ZIP を生成し、隔離サイトに `wp language core install ja` を実行して `manual-editor` のユーザー設定 `locale` を `ja` にする。`npx playwright install chromium` の後、`OD_MANUAL_TEST_URL=http://localhost:<専用ポート> npm run test:e2e`。インストール済みの Chrome を使う場合は `OD_MANUAL_BROWSER_CHANNEL=chrome` を指定できる。[ブラウザテスト](../tests/E2E/manual.spec.mjs)
 - 配布 ZIP とサンプル ZIP の出力先は `dist/`。検証サイトには配布 ZIP を直接入れ、開発依存なしで有効化と主要な操作を確認する。
 - [更新経路のテスト](../tests/Integration/verify-upgrade.php) は、検証サイトの `wp-content/od-admin-manual-packages/` にサンプル ZIP と `fixture-update.zip` を置き、`wp eval-file` で実行する。更新フィクスチャは配布 ZIP のヘッダー、内部定数、Stable tag を `0.0.1` にそろえたものを用意する。GitHub の応答とダウンロードを模擬し、実際の WordPress 一括更新でプラグインファイルが入れ替わる。
@@ -45,6 +45,26 @@ npx playwright install chromium
 npm run test:e2e -- --workers=1 --trace=retain-on-failure
 npm run env:stop -- --config="$WP_ENV_CONFIG"
 ```
+
+### Issue #3 の権限表と公開経路（T-006・T-010・T-011）
+
+「共通」はページ別 Capability の指定がない先頭・末尾の2ページ。ページ別に `publish_posts`、`manage_options`、`od_manual_fixture_access` を要求するページをその間に置く。専用サイトの準備スクリプトは、`manual-custom` の購読者アカウントにだけ `od_manual_fixture_access` を付与する。
+
+| 利用者 | 全体が `edit_posts` | 全体が `read` | 全体が `od_manual_fixture_access` |
+| --- | --- | --- | --- |
+| 管理者 | 共通・投稿者資料・管理者限定資料 | 共通・投稿者資料・管理者限定資料 | 閲覧不可 |
+| 編集者 | 共通・投稿者資料 | 共通・投稿者資料 | 閲覧不可 |
+| 投稿者 | 共通・投稿者資料 | 共通・投稿者資料 | 閲覧不可 |
+| 寄稿者 | 共通 | 共通 | 閲覧不可 |
+| 購読者 | 閲覧不可 | 共通 | 閲覧不可 |
+| カスタム Capability 付き購読者 | 閲覧不可 | 共通・特別資料 | 共通・特別資料 |
+| 未ログイン | ログイン画面へ遷移 | ログイン画面へ遷移 | ログイン画面へ遷移 |
+
+- 各組み合わせで本文の直接 URL、目次、前後リンク、検索結果の件数・抜粋を期待値と照合する。管理者は全体の閲覧条件を満たさない設定でも設定画面を開ける。カスタム Capability を持つ購読者の設定画面へのアクセスは拒否される。
+- 未ログインと管理者で、REST の投稿・検索・メディアとルート一覧、通常フィード・検索フィード、サイトマップ、通常の投稿検索を確認する。マニュアルと同じ検索語を含む通常投稿を用意し、各公開経路で期待するデータを取得できる状態でマニュアルの露出を検査する。
+- 投稿者資料と特別資料から同じ画像を参照する。設定変更後と、特別資料から参照を削除・復元する Markdown 更新後に、同じ画像 URL の応答を確認する。配信時は画像のバイト列、MIME、`nosniff`、拒否時は 404 と空の本文を検証し、両方で `private` と `no-store` を確認する。
+
+2026-12-16 に `24050df` を起点とする Issue #3 の作業ツリーから開発版 `0.0.0` の配布 ZIP を作成し、別々の wp-env 環境に導入した。WordPress 7.2 と PHP 8.3.37、8.4.28（いずれも Web・CLI 同版）で `python3 -m unittest discover -v -s tests/Integration` は各3件、終了コード0。追加2件と既存の登録・設定シナリオ1件を含む。製品版候補での判定はリリース前の検証に含める。
 
 ## 受け入れテスト
 

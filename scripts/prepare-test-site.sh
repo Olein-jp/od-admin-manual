@@ -60,10 +60,16 @@ fi
 "${wp_cli[@]}" core version
 "${wp_cli[@]}" eval 'echo "PHP (CLI): ", PHP_VERSION, PHP_EOL;'
 "${wp_cli[@]}" plugin install /var/www/html/wp-content/ci-fixtures/od-admin-manual.zip --activate
-for role in editor subscriber admin; do
+for role in editor author contributor subscriber admin custom; do
     wp_role="$role"
     if [[ "$role" == admin ]]; then
         wp_role=administrator
+    elif [[ "$role" == custom ]]; then
+        wp_role=subscriber
     fi
     "${wp_cli[@]}" user create "manual-$role" "manual-$role@example.test" --role="$wp_role" --user_pass=manual-test-pass
 done
+"${wp_cli[@]}" user add-cap manual-custom od_manual_fixture_access
+"${wp_cli[@]}" post create --post_type=post --post_status=publish \
+    --post_name=od-manual-public-control --post_title='公開確認語 WordPress 投稿' \
+    --post_content='公開経路の確認用本文'
