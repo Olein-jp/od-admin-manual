@@ -75,6 +75,21 @@ npm run env:stop -- --config="$WP_ENV_CONFIG"
 
 2026-12-16 に `3c8a9fb` を起点とする作業ツリーから開発版 `0.0.0` の配布 ZIP を作り、別々の wp-env サイトに導入した。WordPress 7.2 と PHP 8.3.37、8.4.28（Web・CLI 同版）で HTTP 統合テストは各7件成功し、Issue #4 で追加した4件を含む。ローカル PHP 8.4.8 の PHPUnit は22件・138アサーション、WPCS と配布 ZIP の整合性検査も成功。製品版 `1.0.0` の候補ではリリース前に再実行する。
 
+### Issue #5 の別サイト復元（F-011・F-016、T-009・T-013）
+
+[別サイト復元の HTTP 統合テスト](../tests/Integration/test_cross_site_restore.py) は、移行元の管理画面から書き出した ZIP を、別のデータベースを持つ移行先の管理画面でプレビューして確定する。両サイトのエクスポートを入力データと照合し、入れ子のパス、未知の Front Matter を含む Markdown 原文、画像のバイト列を確認する。移行先の既存原稿が置き換わり、フラグメント付きリンクが移行先の URL と対応する見出しを指すことも確認する。
+
+移行元の全体閲覧設定を `edit_posts`、移行先を `read` にする。移行先では購読者も共通ページを読める。ページ別 Capability が付与された購読者だけが、制限付きページとその画像を取得できる。
+
+上記の `scripts/prepare-test-site.sh` を、新規の `WP_ENV_HOME`・`WP_ENV_CONFIG` と別々の空きポートを指定してそれぞれ実行する。両サイトのマニュアルと設定が更新されるため、検証専用サイトを使う。起動後、次のように移行元と移行先を指定する。移行先 URL の指定がない場合、このテストはスキップされる。
+
+```bash
+OD_MANUAL_TEST_URL=http://localhost:8894 OD_MANUAL_RESTORE_URL=http://localhost:8895 \
+  python3 -m unittest discover -v -s tests/Integration -p test_cross_site_restore.py
+```
+
+2026-12-16 に `5861087` を起点とする作業ツリーから開発版 `0.0.0` の配布 ZIP を作り、WordPress 7.2 の独立した2サイトに導入した。PHP 8.3.37 と 8.4.28（Web・CLI 同版）の間で双方向の復元に成功した。PHP 8.3.37 を移行元にした HTTP 統合テストは全8件、逆方向の復元テストは1件で、いずれも終了コード0。製品版 `1.0.0` の候補ではリリース前に再実行する。
+
 ## 受け入れテスト
 
 | ID | 機能ID | 手段と成功条件 | 1.0.0 |

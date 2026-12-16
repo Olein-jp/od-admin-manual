@@ -52,13 +52,14 @@ class Forms(HTMLParser):
 
 
 class Site:
-    def __init__(self, login=None, password=None):
+    def __init__(self, login=None, password=None, *, base=BASE):
+        self.base = base
         self.opener = build_opener(HTTPCookieProcessor(CookieJar()))
         if login:
             self.get("/wp-login.php")
             status, _, _, final = self.request(
                 "/wp-login.php",
-                {"log": login, "pwd": password, "testcookie": "1", "redirect_to": BASE + "/wp-admin/"},
+                {"log": login, "pwd": password, "testcookie": "1", "redirect_to": self.base + "/wp-admin/"},
             )
             if status != 200 or "/wp-login.php" in final:
                 raise AssertionError(f"{login} でログインできません。")
@@ -68,7 +69,7 @@ class Site:
         if isinstance(data, dict):
             data = urlencode(data).encode()
         try:
-            response = self.opener.open(Request(BASE + path, data=data, headers=headers), timeout=25)
+            response = self.opener.open(Request(self.base + path, data=data, headers=headers), timeout=25)
         except HTTPError as error:
             response = error
         with response:
