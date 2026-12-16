@@ -33,7 +33,7 @@ composer test
 2. そのコミットに、`0.0.0` や `0.0.1` のようなヘッダーと同じバージョンをタグ付けし、GitHub にプッシュします。初回の例は `git tag 0.0.0`、`git push origin refs/tags/0.0.0` です。
 3. GitHub Actions が本番用の Composer 依存関係を同梱した `od-admin-manual.zip` を作成し、[GitHub Releases](https://github.com/Olein-jp/od-admin-manual/releases) に公開します。
 
-ZIP は `bash scripts/package-release.sh 0.0.0` でローカルでも作成できます。コマンドには、対象コミットの `Version` と同じ値を渡します。配布するファイルやディレクトリが増えたときは、スクリプトのコピー対象に追加してください。
+ZIP は開発依存を含む `composer install` の後、`bash scripts/package-release.sh 0.0.0` でローカルでも作成できます。コマンドには、対象コミットの `Version` と同じ値を渡します。配布するファイルやディレクトリが増えたときは、スクリプトのコピー対象に追加してください。
 
 ## WordPress でのインストールと更新
 

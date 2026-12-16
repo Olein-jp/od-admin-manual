@@ -11,4 +11,10 @@
 - JSON の派生情報と Markdown 原文を別々に保存する。CommonMark 2.10 系と Symfony YAML 7.4 系を採用。YAML 構文不正・エイリアスは登録を拒否し、型不正と参照欠落は警告する。不正なページ権限は閲覧不可。Blob に有効化前の内容を持つため、プレビューの表示は操作した管理者に限る。
 - ページ ID は相対パスの SHA-256。文字列のケースと Unicode の表現を維持する。同じ相対パスを保った再インポートで ID が維持される。同名の見出しは文書中の出現順で一意にする。
 - 設定と状態変更の認可に WordPress Capability と Nonce を使う。閲覧対象は共通の絞り込みで決定し、画像は閲覧可能な参照元に限定する。Markdown の HTML は解析時に制限し、描画後に KSES を適用する。ZIP はアイテム単位で読み、展開先へのファイル書き込みを行わない。
-- 製品版の宣言下限は WordPress 7.2、PHP 8.3 とする。採用理由とホスティング条件は [保守資料](maintenance.md#ホスティング要件) を参照する。依存の名前空間分離と同居確認は製品版の課題。翻訳原文は英語とし、GNU gettext の `bash scripts/make-pot.sh` と `msgfmt -o languages/od-admin-manual-ja.mo languages/od-admin-manual-ja.po` で更新する。
+- 製品版の宣言下限は WordPress 7.2、PHP 8.3 とする。採用理由とホスティング条件は [保守資料](maintenance.md#ホスティング要件) を参照する。翻訳原文は英語とし、GNU gettext の `bash scripts/make-pot.sh` と `msgfmt -o languages/od-admin-manual-ja.mo languages/od-admin-manual-ja.po` で更新する。
+
+## Composer 依存の分離
+
+- Composer の読み込み順だけで調整する方法では、先に定義されたクラスを後から入れ替えられず、併用側にも別の版を読み込ませてしまう。YAML だけを分離しても更新ライブラリに競合が残る。ロック済みの本番依存を PHP-Scoper で変換し、開発ツリーと配布 ZIP の両方で `OleinDesign\AdminManual\Vendor` 配下の解析・更新クラスを読み込む方式を採用した。[PHP-Scoper の設定](https://github.com/humbug/php-scoper/blob/0.19.0/docs/configuration.md)
+- WordPress の `WP_Error` と、ネイティブ関数の補完や非推奨通知に使う Symfony のガード付き共通関数は従来の定義を使う。Parsedown は単一ファイルのクラスマップで解決する。プラグインの名前空間、画面からの更新先、保存形式は従来どおり。
+- `composer install` で WordPress が読み込む `vendor-scoped/` を生成する。梱包時も同じスクリプトで再生成し、配布 ZIP には開発依存や変換ツールを含めない。同居時の実測は [Issue #8 の検証](testing.md#issue-8-の依存競合検証) を参照する。

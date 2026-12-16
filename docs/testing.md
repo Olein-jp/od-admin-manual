@@ -185,3 +185,37 @@ MVP 実測時点の未検証項目は、実際の GitHub Releases からの更�
 | ZIP 登録と書き出し | 20,656,738 バイトの ZIP（各 10,328,143 バイトの PNG 2枚と Markdown）をプレビュー・確定し、閲覧を確認。21,137,473 バイトの ZIP は拒否され、直前のパッケージを保持。エクスポートした ZIP 内の全ファイルが入力とバイト単位で一致 |
 
 HTTP 検証は終了コード0。Local 同梱の WP-CLI に PHP 8.5 の非推奨通知が出た。Web でのプラグイン処理には PHP の警告・エラーがなかった。ホスティング事業者上での導入と制限値の実測は引き続き未実施。
+
+## Issue #8 の依存競合検証
+
+2026-12-16 に `3e83f64` の開発版 `0.0.0` と修正後の作業ツリーで、F-017・T-015 の依存競合を確認した。WordPress は 7.2。PHP は開発ツリーで 8.3.37、配布 ZIP で 8.4.28（各 Web・CLI 同版）。両サイトを専用の wp-env と空の DB で用意した。
+
+| 依存 | OD Admin Manual | 併用フィクスチャ |
+| --- | --- | --- |
+| CommonMark | 2.10.12 | 2.8.2 |
+| Symfony YAML | 7.4.26 | 6.4.38 |
+| GitHub 更新ライブラリ | 3.1.20 | 3.0.0 |
+| Parsedown | 1.8.0 | 1.8.0 |
+
+| 対象 | WordPress のプラグイン読み込み順 | Markdown と更新チェックの結果 |
+| --- | --- | --- |
+| 修正前の ZIP | 併用側 → OD Admin Manual | OD Admin Manual 側の共有クラスを採用。Front Matter と GFM を解析し、互換のある次版を検出、PHP 要件を満たさない次版を除外した。 |
+| 修正前の ZIP | OD Admin Manual → 併用側 | 併用側の共有クラスを採用。YAML 6.4 の `PARSE_EXCEPTION_ON_ALIAS` 未定義で解析が停止した。互換のある次版に加え、PHP 要件を満たさない次版も更新候補に出た。 |
+| 修正後の開発ツリーと ZIP | 両順序 | クラスの読み込み元は両プラグインそれぞれの同梱依存に一致。Front Matter、GFM、互換のある次版の検出と非互換版の除外を計4組で確認した。 |
+
+PHPUnit は22件・138アサーションが成功。HTTP 統合は開発ツリーと配布 ZIP の各順序で7件が成功し、ページ・画像の認可、公開経路、登録・設定を含む。別サイトへの復元は今回の実行でスキップした。配布 ZIP の更新適用は既存の模擬リリース検証を使い、0.0.1 への置換と有効状態、原本、画像、設定、権限情報の維持を確認した。GitHub の応答とダウンロードはローカルで模擬した。
+
+配布 ZIP は約 709 KB から約 730 KB になった。構成検査では493ファイル、ロック済みの本番依存12件だった。採用理由と分離の境界は [設計資料](architecture.md#composer-依存の分離) を参照する。
+
+再実行する場合は、この章の版を使って開発ツリーと配布 ZIP を別々の隔離サイトに用意する。[併用フィクスチャ](../tests/Fixtures/dependency-peer/composer.json) を一時ディレクトリへコピーして `composer install` を実行し、各サイトの `wp-content/plugins/dependency-peer/` に配置する。両プラグインを有効にし、次のコマンドを各サイトで実行する。`script` にはコンテナ内にコピーまたはマウントした [検証スクリプト](../tests/Integration/verify-dependency-isolation.php) のパスを指定する。HTTP 統合と配布 ZIP の更新適用は [MVP のテスト実行](#mvp-のテスト実行) と同じ手順を使う。
+
+```bash
+config=/absolute/path/to/issue-8.wp-env.json
+script=/var/www/html/wp-content/ci-fixtures/verify-dependency-isolation.php
+npm run env:cli -- --config="$config" option update active_plugins \
+  '["dependency-peer/dependency-peer.php","od-admin-manual/od-admin-manual.php"]' --format=json
+npm run env:cli -- --config="$config" eval-file "$script"
+npm run env:cli -- --config="$config" option update active_plugins \
+  '["od-admin-manual/od-admin-manual.php","dependency-peer/dependency-peer.php"]' --format=json
+npm run env:cli -- --config="$config" eval-file "$script"
+```

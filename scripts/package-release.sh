@@ -28,10 +28,9 @@ trap 'rm -rf "$stage"' EXIT
 plugin="$stage/$slug"
 mkdir -p "$plugin" dist
 
-cp "$slug.php" uninstall.php composer.json composer.lock LICENSE readme.txt "$plugin/"
+cp "$slug.php" uninstall.php LICENSE readme.txt "$plugin/"
 cp -R src assets templates languages "$plugin/"
-composer --working-dir="$plugin" install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-rm "$plugin/composer.json" "$plugin/composer.lock"
+bash scripts/build-runtime.sh "$plugin"
 
 (
     cd "$stage"
