@@ -16,7 +16,10 @@ test.use({ channel: process.env.OD_MANUAL_BROWSER_CHANNEL || undefined });
 
 async function login(page, username, password) {
 	await page.goto(url('/wp-login.php'));
-	await page.locator('#user_login').fill(username);
+	const loginField = page.locator('#user_login');
+	// WordPress の遅延フォーカスが入力と競合しないように待つ。
+	await expect(loginField).toBeFocused();
+	await loginField.fill(username);
 	await page.locator('#user_pass').fill(password);
 	await page.locator('#wp-submit').click();
 	await expect(page).toHaveURL(/wp-admin/);
