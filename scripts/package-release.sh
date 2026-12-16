@@ -39,6 +39,12 @@ cp "$slug.php" uninstall.php LICENSE readme.txt CHANGELOG.md "$plugin/"
 cp -R src assets templates languages "$plugin/"
 bash scripts/build-runtime.sh "$plugin"
 
+# 0.0.0 の更新リクエストでは、ファイル置換後も旧オートローダーが動く。
+# そのリクエストが遅延ロードするクラスだけを旧パスにも配置する。
+legacy_requester=inc2734/wp-github-plugin-updater/src/App/Model/Requester.php
+mkdir -p "$plugin/vendor/$(dirname "$legacy_requester")"
+cp "vendor/$legacy_requester" "$plugin/vendor/$legacy_requester"
+
 (
     cd "$stage"
     zip -qr "$archive" "$slug" -x '*/.github/*'

@@ -15,6 +15,8 @@ for directory in ("assets", "languages", "src", "templates"):
         if path.is_file()
     )
 
+legacy_requester = "vendor/inc2734/wp-github-plugin-updater/src/App/Model/Requester.php"
+
 with ZipFile(sys.argv[1]) as archive:
     files = set()
     for member in archive.infolist():
@@ -27,7 +29,7 @@ with ZipFile(sys.argv[1]) as archive:
                 sys.exit(f"配布 ZIP に同じファイルが重複しています。 {relative}")
             files.add(relative)
 
-    bundled_sources = {path for path in files if not path.startswith("vendor-scoped/")}
+    bundled_sources = {path for path in files if not path.startswith("vendor-scoped/") and path != legacy_requester}
     if bundled_sources != source_files:
         sys.exit(
             f"配布 ZIP の構成が不正です。 不足 {sorted(source_files - bundled_sources)}、"
@@ -36,6 +38,9 @@ with ZipFile(sys.argv[1]) as archive:
     for path in sorted(source_files):
         if archive.read(f"{slug}/{path}") != (root / path).read_bytes():
             sys.exit(f"配布 ZIP のファイルが作業ツリーと一致しません。 {path}")
+
+    if legacy_requester not in files or archive.read(f"{slug}/{legacy_requester}") != (root / legacy_requester).read_bytes():
+        sys.exit("旧版の更新リクエストに必要な Requester が同梱されていません。")
 
     installed = json.loads(archive.read(f"{slug}/vendor-scoped/composer/installed.json"))
     lock = json.loads((root / "composer.lock").read_text())
@@ -58,7 +63,7 @@ with ZipFile(sys.argv[1]) as archive:
         sys.exit("配布 ZIP に Composer のバイナリが不足しています。")
     if any(not any(path.startswith(prefix) for path in files) for prefix in vendor_roots):
         sys.exit("配布 ZIP に Composer の実行時ファイルが不足しています。")
-    for path in files - bundled_sources:
+    for path in files - bundled_sources - {legacy_requester}:
         vendor, owner, *rest = PurePosixPath(path).parts
         if path == "vendor-scoped/autoload.php" or owner == "composer" or path in vendor_binaries:
             continue
