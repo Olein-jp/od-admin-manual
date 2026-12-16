@@ -1,4 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 
 const base = new URL(process.env.OD_MANUAL_TEST_URL);
@@ -95,5 +97,34 @@ test('T-012/T-016 タブレット、スマートフォン、キーボード、�
 		await expect(japanese.getByRole('searchbox', { name: 'マニュアルを検索' })).toBeVisible();
 	} finally {
 		await locale.close();
+	}
+});
+
+test('T-005 対応画像形式の代替テキストと管理画面での表示', async ({ page }) => {
+	const fixtures = fileURLToPath(new URL('../Fixtures/image-formats/', import.meta.url));
+	const archive = execFileSync('zip', ['-qr', '-', 'image-formats.md', 'images'], { cwd: fixtures });
+	await login(page, 'admin', 'password');
+	await page.goto(url(settings));
+	await page.locator('#od-admin-manual-files').setInputFiles({
+		name: 'image-formats.zip',
+		mimeType: 'application/zip',
+		buffer: archive,
+	});
+	await page.getByRole('button', { name: 'Preview import' }).click();
+	await expect(page.getByRole('heading', { name: 'Import preview' })).toBeVisible();
+	await page.getByRole('button', { name: 'Confirm import' }).click();
+	await expect(page.getByText('The manual was imported.')).toBeVisible();
+	await page.goto(url(viewer));
+	await expect(page.getByRole('heading', { name: '画像形式の検証' })).toBeVisible();
+
+	for (const format of ['PNG', 'JPG', 'JPEG', 'GIF', 'WebP', 'AVIF']) {
+		const alt = `${format} の確認画像`;
+		const image = page.getByRole('img', { name: alt, exact: true });
+		await expect(image).toHaveAttribute('alt', alt);
+		await image.scrollIntoViewIfNeeded();
+		await expect(image).toBeVisible();
+		await expect.poll(() => image.evaluate((element) => [element.naturalWidth, element.naturalHeight]), {
+			message: `${format} の画像をデコードできる`,
+		}).toEqual([32, 24]);
 	}
 });

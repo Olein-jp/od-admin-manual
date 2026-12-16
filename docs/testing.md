@@ -90,6 +90,14 @@ OD_MANUAL_TEST_URL=http://localhost:8894 OD_MANUAL_RESTORE_URL=http://localhost:
 
 2026-12-16 に `5861087` を起点とする作業ツリーから開発版 `0.0.0` の配布 ZIP を作り、WordPress 7.2 の独立した2サイトに導入した。PHP 8.3.37 と 8.4.28（Web・CLI 同版）の間で双方向の復元に成功した。PHP 8.3.37 を移行元にした HTTP 統合テストは全8件、逆方向の復元テストは1件で、いずれも終了コード0。製品版 `1.0.0` の候補ではリリース前に再実行する。
 
+### Issue #6 の画像形式（F-006・F-008、T-005・T-006・T-008）
+
+[検証用マニュアル](../tests/Fixtures/image-formats/image-formats.md) は、32 × 24 ピクセルの PNG、JPEG（`.jpg` と `.jpeg`）、GIF、WebP、AVIF を相対パスで参照する。[HTTP 統合テスト](../tests/Integration/test_manual.py) は、ZIP の確定後に各画像の MIME、バイト列、`nosniff`、`no-store` を照合する。未ログイン、参照元ページを閲覧できない編集者、マニュアル全体の閲覧権限を持たない購読者には、全画像で HTTP 404 が返ることを確認する。全拡張子について実形式の異なる画像を含む ZIP を拒否し、書き出した ZIP で直前の登録内容が保持されていることも確認する。
+
+[Playwright](../tests/E2E/manual.spec.mjs) は、管理画面で ZIP をプレビュー・確定し、全画像の代替テキスト、表示、デコード後の寸法を確認する。既定の Chromium 検証に加え、`npx playwright install firefox webkit` の後、同じ検証サイトに対して `npm run test:e2e -- --browser=all --workers=1 -g '対応画像形式'` で3エンジンを確認できる。
+
+2026-12-16 に `e0322ce` を起点とする作業ツリーから開発版 `0.0.0` の配布 ZIP を作り、WordPress 7.2 の隔離サイトへ導入した。PHP 8.3.37 と 8.4.28（Web・CLI 同版）で HTTP 統合は各7件成功し、別サイト復元1件は今回スキップした。Chromium の Playwright は両環境で各2件成功した。PHP 8.4.28 では画像形式のテストを Chromium 160.0.8195.19、Firefox 162.0、WebKit 27.2 で実行し、3件とも成功した。各コマンドの終了コードは0。検証した PHP とブラウザの組み合わせでは全形式を扱えた。
+
 ## 受け入れテスト
 
 | ID | 機能ID | 手段と成功条件 | 1.0.0 |
