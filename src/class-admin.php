@@ -187,7 +187,11 @@ final class Admin {
 
 	public function confirm(): void {
 		$this->authorize( 'confirm' );
-		$success = $this->store->publish( self::request( $_POST, 'draft' ), get_current_user_id() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- authorize() で検証済み。
+		try {
+			$success = $this->store->publish( self::request( $_POST, 'draft' ), get_current_user_id() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- authorize() で検証済み。
+		} catch ( DomainException $error ) {
+			$this->redirect( array( 'manual_status' => $error->getMessage() ) );
+		}
 		$this->redirect( array( 'manual_status' => $success ? 'imported' : 'stale' ) );
 	}
 
@@ -201,7 +205,7 @@ final class Admin {
 			$this->store->finish( $draft, get_current_user_id(), array() );
 			$success = $this->store->publish( $draft, get_current_user_id() );
 		} catch ( DomainException $error ) {
-			$success = false;
+			$this->redirect( array( 'manual_status' => $error->getMessage() ) );
 		}
 		$this->redirect( array( 'manual_status' => $success ? 'deleted' : 'stale' ) );
 	}
