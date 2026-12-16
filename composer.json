@@ -1,0 +1,36 @@
+{
+  "name": "olein/od-admin-manual",
+  "description": "WordPress の管理画面向けマニュアルプラグイン",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=8.2",
+    "ext-fileinfo": "*",
+    "ext-mbstring": "*",
+    "ext-zip": "*",
+    "inc2734/wp-github-plugin-updater": "^3.1.20",
+    "league/commonmark": "^2.10.12",
+    "symfony/yaml": "^7.4"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "phpunit/phpunit": "^11.5",
+    "wp-coding-standards/wpcs": "^3.4.1"
+  },
+  "autoload": {
+    "classmap": ["src/"]
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "platform": {
+      "php": "8.2.0"
+    },
+    "sort-packages": true
+  },
+  "scripts": {
+    "lint": "phpcs",
+    "test": "phpunit --bootstrap vendor/autoload.php tests/Unit"
+  }
+}

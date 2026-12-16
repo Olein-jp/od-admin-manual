@@ -1,0 +1,99 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+
+const base = new URL(process.env.OD_MANUAL_TEST_URL);
+if (!['localhost', '127.0.0.1'].includes(base.hostname)) {
+	throw new Error('検証専用のローカル WordPress を指定してください。');
+}
+
+const url = (path) => new URL(path, base).href;
+const viewer = '/wp-admin/admin.php?page=od-admin-manual';
+const settings = '/wp-admin/admin.php?page=od-admin-manual-settings';
+
+test.use({ channel: process.env.OD_MANUAL_BROWSER_CHANNEL || undefined });
+
+async function login(page, username, password) {
+	await page.goto(url('/wp-login.php'));
+	await page.locator('#user_login').fill(username);
+	await page.locator('#user_pass').fill(password);
+	await page.locator('#wp-submit').click();
+	await expect(page).toHaveURL(/wp-admin/);
+}
+
+test('T-012/T-016 タブレット、スマートフォン、キーボード、印刷、日本語表示', async ({ page, browser }) => {
+	const errors = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	await page.setViewportSize({ width: 1360, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await login(page, 'admin', 'password');
+	await page.goto(url(settings));
+	await page.locator('#od-admin-manual-files').setInputFiles({
+		name: 'example.zip',
+		mimeType: 'application/zip',
+		buffer: await readFile('dist/od-admin-manual-example.zip'),
+	});
+	await page.getByRole('button', { name: 'Preview import' }).click();
+	await expect(page.getByRole('heading', { name: 'Import preview' })).toBeVisible();
+	await page.getByRole('button', { name: 'Confirm import' }).click();
+	await expect(page.getByText('The manual was imported.')).toBeVisible();
+
+	// 表示設定を明示して、HTTP 統合テスト後も同じ初期条件で確認する。
+	await page.locator('#od-admin-manual-menu').fill('');
+	await page.locator('#od-admin-manual-title').fill('');
+	await page.locator('#od-admin-manual-capability').fill('edit_posts');
+	for (const option of ['toc', 'navigation', 'search', 'updated']) {
+		await page.locator('input[name="od_admin_manual_settings[' + option + ']"]').check();
+	}
+	await page.getByRole('button', { name: 'Save Changes' }).click();
+
+	await page.goto(url(viewer));
+	await expect(page.getByRole('heading', { name: 'Site Manual' })).toBeVisible();
+	const navigation = page.getByRole('navigation', { name: 'Manual contents' });
+	await expect(navigation.getByRole('link', { name: 'はじめに' })).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('navigation', { name: 'On this page' })).toBeVisible();
+	await expect(page.locator('.od-admin-manual-layout')).toHaveCSS('display', 'flex');
+
+	for (const width of [768, 390]) {
+		const narrow = await page.context().newPage();
+		narrow.on('pageerror', (error) => errors.push(error.message));
+		try {
+			await narrow.setViewportSize({ width, height: 800 });
+			await narrow.goto(url(viewer));
+			await expect(narrow.locator('.od-admin-manual-layout')).toHaveCSS('display', 'block');
+			await narrow.locator('.od-admin-manual-sidebar summary').focus();
+			await narrow.keyboard.press('Space');
+			const contents = narrow.getByRole('navigation', { name: 'Manual contents' });
+			await expect(contents).toBeHidden();
+			await narrow.keyboard.press('Space');
+			await narrow.keyboard.press('Tab');
+			await expect(contents.getByRole('link', { name: 'はじめに' })).toBeFocused();
+			expect(await narrow.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+		} finally {
+			await narrow.close();
+		}
+	}
+
+	await navigation.getByRole('link', { name: 'ログイン方法' }).click();
+	const image = page.getByRole('img', { name: 'WordPress のユーザー名とパスワードの入力欄' });
+	await expect(image).toBeVisible();
+	expect(await image.evaluate((element) => element.naturalWidth)).toBeGreaterThan(0);
+	await page.emulateMedia({ media: 'print' });
+	await expect(image).toBeVisible();
+	await expect(navigation).toBeHidden();
+	await expect(page.locator('#adminmenumain')).toBeHidden();
+	await expect(page.getByRole('searchbox')).toBeHidden();
+	const pdf = await page.pdf();
+	expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
+	expect(errors).toEqual([]);
+
+	const locale = await browser.newContext();
+	try {
+		const japanese = await locale.newPage();
+		await login(japanese, 'manual-editor', 'manual-test-pass');
+		await japanese.goto(url(viewer));
+		await expect(japanese.getByRole('heading', { name: '運用マニュアル' })).toBeVisible();
+		await expect(japanese.getByRole('searchbox', { name: 'マニュアルを検索' })).toBeVisible();
+	} finally {
+		await locale.close();
+	}
+});

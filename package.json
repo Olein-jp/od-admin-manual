@@ -1,0 +1,17 @@
+{
+  "name": "od-admin-manual",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "env:cli": "wp-env run cli wp",
+    "test:e2e": "playwright test tests/E2E"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@wordpress/env": "^12.3.0"
+  }
+}

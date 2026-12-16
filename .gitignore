@@ -1,0 +1,9 @@
+/node_modules/
+/vendor/
+/dist/
+/.wp-env.override.json
+/phpcs.xml
+/.phpunit.result.cache
+/tests/**/__pycache__/
+/test-results/
+/playwright-report/
