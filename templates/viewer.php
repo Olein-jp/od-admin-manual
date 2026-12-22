@@ -19,6 +19,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<p><a href="<?php echo esc_url( add_query_arg( 'page', Catalog::SETTINGS_PAGE, admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Manual Settings', 'od-admin-manual' ); ?></a></p>
 		<?php endif; ?>
 	<?php else : ?>
+		<?php if ( $download ) : ?>
+			<p class="od-admin-manual-download">
+				<a class="button" href="<?php echo esc_url( add_query_arg( 'action', 'od_admin_manual_download', admin_url( 'admin-post.php' ) ) ); ?>">
+					<?php echo 'pdf' === $download['format'] ? esc_html__( 'Download PDF', 'od-admin-manual' ) : esc_html__( 'Download ZIP', 'od-admin-manual' ); ?>
+				</a>
+			</p>
+		<?php endif; ?>
 		<?php if ( $settings['search'] ) : ?>
 			<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="od-admin-manual-search">
 				<input type="hidden" name="page" value="<?php echo esc_attr( Catalog::PAGE ); ?>">

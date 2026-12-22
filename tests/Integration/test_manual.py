@@ -90,14 +90,14 @@ class Site:
     def form(self, action):
         return Forms(self.get(SETTINGS)).action(action)
 
-    def upload(self, files):
+    def upload(self, files, *, action="import", field="manual_files[]", form=None):
         boundary = uuid4().hex
         body = []
-        for name, value in self.form("import").items():
+        for name, value in (self.form(action) if form is None else form).items():
             body.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode())
         for name, value in files:
             part = (
-                f'--{boundary}\r\nContent-Disposition: form-data; name="manual_files[]"; filename="{name}"'
+                f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{name}"'
                 '\r\nContent-Type: application/octet-stream\r\n\r\n'
             )
             body.append(part.encode() + value + b"\r\n")

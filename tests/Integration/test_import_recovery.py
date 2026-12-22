@@ -12,6 +12,7 @@ import unittest
 import warnings
 from zipfile import ZipFile
 
+from test_download import DOWNLOAD, SAVED, blank_pdf, upload_download
 from test_manual import BASE, POST, SETTINGS, Forms, Site, key
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -115,6 +116,21 @@ class ImportRecoveryTest(unittest.TestCase):
         self.assertRegex(body, b"invalid entries|invalid or duplicate path")
         self.assertNotIn(b"Import preview", body)
         self.assert_export(self.baseline)
+
+    def test_download_replacement_retains_previous_bytes_on_storage_failure(self):
+        pdf = blank_pdf()
+        self.assertIn(SAVED, upload_download(self.admin, "before.pdf", pdf)[2])
+        self.addCleanup(lambda: self.admin.request(POST, self.admin.form("delete_download")))
+        replacement = archive([("new.pdf", pdf)])
+        with self.fail_save("INSERT", "NEW.package = 'distribution'"):
+            response = upload_download(self.admin, "after.zip", replacement)[2]
+            self.assertIn(b"The download file could not be saved or removed.", response)
+        status, headers, payload, _ = self.admin.request(DOWNLOAD)
+        self.assertEqual(200, status)
+        self.assertIn("before.pdf", headers["Content-Disposition"])
+        self.assertEqual(pdf, payload)
+        self.assertIn(SAVED, upload_download(self.admin, "after.zip", replacement)[2])
+        self.assertEqual(replacement, self.admin.request(DOWNLOAD)[2])
 
     def test_expired_preview_and_old_package_are_removed_by_cron(self):
         old = self.wp("eval", STORE + "echo $store->active();")
