@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OD Admin Manual
  * Description: Publish a private Markdown manual in the WordPress dashboard.
- * Version: 1.0.1
+ * Version: 1.1.0
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Koji Kuno
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 
 $autoload = __DIR__ . '/vendor-scoped/autoload.php';
 if ( ! is_readable( $autoload ) ) {

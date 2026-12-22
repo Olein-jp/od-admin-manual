@@ -9,7 +9,7 @@
 | WordPress | 下限は 7.2。リリース時点の最新安定版でも確認する。 |
 | PHP | ヘッダーと Composer の下限は 8.3。依存解決対象は 8.3.0。wp-env とビルドの既定は 8.4。 |
 | 命名と著者 | `OleinDesign\AdminManual`。著者は Koji Kuno、Author URI は `https://olein-design.com`。 |
-| 配布物 | `od-admin-manual-1.0.1.zip`。コード、実行時依存、CSS、テンプレート、翻訳、ライセンス、`readme.txt`、変更履歴を同梱する。 |
+| 配布物 | `od-admin-manual-1.1.0.zip`。コード、実行時依存、CSS、テンプレート、翻訳、ライセンス、`readme.txt`、変更履歴を同梱する。 |
 
 ## 実行環境と検証
 
@@ -32,8 +32,8 @@
 [release.yml](../.github/workflows/release.yml) は `X.Y.Z` タグの push で起動し、ZIP の構成を検査して GitHub Release を作成する。アップデーターは Release API の `assets[0].browser_download_url` を使うため、各リリースのアセットは新規導入と更新で共用する版付き ZIP 1件とする。ZIP 内のトップディレクトリは `od-admin-manual/` とし、更新前後のプラグインパスをそろえる。
 
 1. プラグインヘッダー、内部バージョン定数、`readme.txt` の `Stable tag`、[変更履歴](../CHANGELOG.md) の最新見出しを予定タグにそろえる。`Tested up to` には実測した WordPress の系列を記載する。
-2. ルートで開発依存を含む `composer install` を実行し、`bash scripts/package-release.sh 1.0.1` で `dist/od-admin-manual-1.0.1.zip` を生成する。引数は予定タグとする。梱包スクリプトが版の一致を検査し、`vendor-scoped/` にロック済みの実行時依存を分離して入れる。
-3. `unzip -tq dist/od-admin-manual-1.0.1.zip` と `python3 scripts/verify-release-zip.py dist/od-admin-manual-1.0.1.zip` を実行する。[検証計画](testing.md) の必須項目を候補コミットで確認し、隔離環境で ZIP からの新規導入と保存データを持つ旧版からの更新を検証する。候補コミットと ZIP の SHA-256 を控える。
+2. ルートで開発依存を含む `composer install` を実行し、予定タグを引数に `bash scripts/package-release.sh 1.1.0` を実行する。例では `dist/od-admin-manual-1.1.0.zip` が生成される。梱包スクリプトが版の一致を検査し、`vendor-scoped/` にロック済みの実行時依存を分離して入れる。
+3. `unzip -tq dist/od-admin-manual-1.1.0.zip` と `python3 scripts/verify-release-zip.py dist/od-admin-manual-1.1.0.zip` を実行する。[検証計画](testing.md) の必須項目を候補コミットで確認し、隔離環境で ZIP からの新規導入と保存データを持つ旧版からの更新を検証する。候補コミットと ZIP の SHA-256 を控える。
 4. `0.0.0` からの更新リクエストでは、ファイル置換後に旧 Composer ローダーが `Requester` を遅延ロードする。配布 ZIP に旧パスの `Requester.php` を1ファイル同梱し、通常の起動では `vendor-scoped/` を使う。旧版からの管理画面更新を検証する間は、このファイルも構成検査の対象とする。
 5. 検証済みコミット、ブランチ、予定タグを照合し、明示承認を得てからタグを push する。WordPress.org への申請にも明示承認を得る。
 6. 公開後は `gh run` と `gh release view <タグ>` で実行結果・タグと公開アセットを照合する。公開された ZIP で導入と管理画面からの更新を隔離環境で確認する。失敗時はワークフローの失敗箇所と公開済みアセットを確認し、再実行を判断する。

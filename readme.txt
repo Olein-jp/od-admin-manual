@@ -3,7 +3,7 @@ Contributors: olein
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,6 +12,8 @@ Publish a private Markdown manual in the WordPress dashboard.
 == Description ==
 
 Import a Markdown or ZIP package, preview its changes, and share the resulting manual with users who have permission to read it.
+
+Upload one PDF or a ZIP of PDFs from Site Manual > Settings to make it available to users who can view the manual.
 
 == Installation ==
 
