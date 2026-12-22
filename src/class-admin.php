@@ -12,6 +12,8 @@ use ZipArchive;
 
 final class Admin {
 
+	private const DOWNLOAD_LIMIT = 10 * 1024 * 1024;
+
 	private array $screen_hooks = array();
 
 	public function __construct( private Store $store, private string $plugin_file ) {}
@@ -24,8 +26,12 @@ final class Admin {
 		add_action( 'admin_post_od_admin_manual_confirm', array( $this, 'confirm' ) );
 		add_action( 'admin_post_od_admin_manual_export', array( $this, 'export' ) );
 		add_action( 'admin_post_od_admin_manual_delete', array( $this, 'delete' ) );
+		add_action( 'admin_post_od_admin_manual_save_download', array( $this, 'save_download' ) );
+		add_action( 'admin_post_od_admin_manual_delete_download', array( $this, 'delete_download' ) );
+		add_action( 'admin_post_od_admin_manual_download', array( $this, 'download' ) );
+		add_action( 'admin_post_nopriv_od_admin_manual_download', array( $this, 'missing_resource' ) );
 		add_action( 'admin_post_od_admin_manual_image', array( $this, 'image' ) );
-		add_action( 'admin_post_nopriv_od_admin_manual_image', array( $this, 'missing_image' ) );
+		add_action( 'admin_post_nopriv_od_admin_manual_image', array( $this, 'missing_resource' ) );
 	}
 
 	public function register_settings(): void {
@@ -88,6 +94,7 @@ final class Admin {
 		$previous      = null;
 		$next          = null;
 		$show_settings = current_user_can( 'manage_options' );
+		$download      = $can_view ? $this->store->download() : null;
 		$markdown      = new Markdown();
 
 		if ( '' !== $query ) {
@@ -157,16 +164,18 @@ final class Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You cannot manage this manual.', 'od-admin-manual' ), '', array( 'response' => 403 ) );
 		}
-		$settings = Catalog::settings();
-		$package  = $this->store->active();
-		$files    = $this->store->files( $package );
-		$pages    = count( array_filter( $files, static fn( $file ) => isset( $file['document'] ) ) );
-		$images   = count( $files ) - $pages;
-		$updated  = $pages ? $this->store->updated( $package ) : 0;
-		$draft    = self::request( $_GET, 'preview' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 確定前のプレビューは読み取り専用。
-		$preview  = '' === $draft ? null : $this->store->preview( $draft, get_current_user_id() );
-		$message  = self::request( $_GET, 'manual_status' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 定義済みの文言を選ぶキー。
-		$limit    = min( wp_max_upload_size(), $this->limits()['zip'] );
+		$settings       = Catalog::settings();
+		$package        = $this->store->active();
+		$files          = $this->store->files( $package );
+		$pages          = count( array_filter( $files, static fn( $file ) => isset( $file['document'] ) ) );
+		$images         = count( $files ) - $pages;
+		$updated        = $pages ? $this->store->updated( $package ) : 0;
+		$draft          = self::request( $_GET, 'preview' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 確定前のプレビューは読み取り専用。
+		$preview        = '' === $draft ? null : $this->store->preview( $draft, get_current_user_id() );
+		$message        = self::request( $_GET, 'manual_status' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 定義済みの文言を選ぶキー。
+		$limit          = min( wp_max_upload_size(), $this->limits()['zip'] );
+		$download       = $this->store->download();
+		$download_limit = $this->download_limit();
 		require dirname( $this->plugin_file ) . '/templates/settings.php';
 	}
 
@@ -210,17 +219,62 @@ final class Admin {
 		$this->redirect( array( 'manual_status' => $success ? 'deleted' : 'stale' ) );
 	}
 
+	public function save_download(): void {
+		$this->authorize( 'save_download' );
+		$upload    = $_FILES['manual_download'] ?? array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- authorize() の後に各フィールドを検証する。
+		$temporary = $upload['tmp_name'] ?? null;
+		$name      = self::request( $upload, 'name' );
+		if ( UPLOAD_ERR_OK !== ( $upload['error'] ?? null ) || ! is_string( $temporary ) || ! is_uploaded_file( $temporary ) ) {
+			$this->redirect( array( 'manual_status' => 'download_upload' ) );
+		}
+		$format = Package::extension( $name );
+		try {
+			$payload = Package::download_payload( $temporary, $format, $this->download_limit() );
+		} catch ( DomainException $error ) {
+			$this->redirect( array( 'manual_status' => $error->getMessage() ) );
+		}
+		$name    = sanitize_file_name( $name );
+		$name    = Package::extension( $name ) === $format && strlen( $name ) <= 255 ? $name : 'manual.' . $format;
+		$success = $this->store->save_download( $name, $format, $payload );
+		$this->redirect( array( 'manual_status' => $success ? 'download_saved' : 'download_storage' ) );
+	}
+
+	public function delete_download(): void {
+		$this->authorize( 'delete_download' );
+		$success = $this->store->delete_download();
+		$this->redirect( array( 'manual_status' => $success ? 'download_deleted' : 'download_storage' ) );
+	}
+
+	public function download(): void {
+		if ( ! current_user_can( Catalog::settings()['capability'] ) ) {
+			$this->missing_resource();
+		}
+		$download = $this->store->download( true );
+		if ( null === $download ) {
+			$this->missing_resource();
+		}
+		$format = $download['format'];
+		nocache_headers();
+		header( 'Cache-Control: private, no-store' );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Content-Type: ' . ( 'pdf' === $format ? 'application/pdf' : 'application/zip' ) );
+		header( 'Content-Disposition: attachment; filename="manual.' . $format . '"; filename*=UTF-8\'\'' . rawurlencode( $download['name'] ) );
+		header( 'Content-Length: ' . strlen( $download['payload'] ) );
+		echo $download['payload']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 認可と実形式確認を済ませた配布ファイルのバイト列。
+		exit;
+	}
+
 	public function image(): void {
 		$id      = self::request( $_GET, 'id' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 閲覧権限で制御する読み取り専用の画像配信。
 		$package = $this->store->active();
 		$files   = $this->store->files( $package );
 		$image   = $files[ $id ] ?? null;
 		if ( ! $image || isset( $image['document'] ) || ! Catalog::referenced_image( $id, Catalog::visible( $files, Catalog::settings()['capability'] ) ) ) {
-			$this->missing_image();
+			$this->missing_resource();
 		}
 		$payload = $this->store->payload( $package, $id );
 		if ( null === $payload ) {
-			$this->missing_image();
+			$this->missing_resource();
 		}
 		nocache_headers();
 		header( 'Cache-Control: private, no-store' );
@@ -231,7 +285,7 @@ final class Admin {
 		exit;
 	}
 
-	public function missing_image(): never {
+	public function missing_resource(): never {
 		nocache_headers();
 		status_header( 404 );
 		exit;
@@ -316,6 +370,10 @@ final class Admin {
 			$values[ $key ] = max( 1, (int) ( $values[ $key ] ?? $value ) );
 		}
 		return $values;
+	}
+
+	private function download_limit(): int {
+		return min( wp_max_upload_size(), self::DOWNLOAD_LIMIT );
 	}
 
 	private function uploads( Package $package ): array {
