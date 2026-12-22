@@ -13,8 +13,6 @@ Publish a private Markdown manual in the WordPress dashboard.
 
 Import a Markdown or ZIP package, preview its changes, and share the resulting manual with users who have permission to read it.
 
-Upload one PDF or a ZIP of PDFs from Site Manual > Settings to make it available to users who can view the manual.
-
 == Installation ==
 
 The PHP zip, mbstring, and fileinfo extensions and a database with InnoDB support are required.

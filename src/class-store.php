@@ -15,8 +15,6 @@ final class Store {
 	public const CLEANUP_HOOK    = 'od_admin_manual_cleanup';
 	public const PREVIEW_SECONDS = 1800;
 
-	private const DOWNLOAD_PACKAGE = 'distribution';
-
 	private string $table;
 
 	public function __construct() {
@@ -224,61 +222,6 @@ final class Store {
 	public function payload( string $package, string $file ): ?string {
 		global $wpdb;
 		return $wpdb->get_var( $wpdb->prepare( 'SELECT payload FROM %i WHERE package = %s AND file_id = %s', $this->table, $package, $file ) );
-	}
-
-	public function download( bool $include_payload = false ): ?array {
-		if ( '1' !== get_option( self::SCHEMA_OPTION ) ) {
-			return null;
-		}
-		global $wpdb;
-		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT details, IF(%d, payload, NULL) AS payload FROM %i WHERE package = %s AND file_id = ''",
-				(int) $include_payload,
-				$this->table,
-				self::DOWNLOAD_PACKAGE
-			),
-			ARRAY_A
-		);
-		if ( null === $row ) {
-			return null;
-		}
-		return json_decode( $row['details'], true, 512, JSON_THROW_ON_ERROR ) + array( 'payload' => $row['payload'] );
-	}
-
-	public function save_download( string $name, string $format, string $payload ): bool {
-		global $wpdb;
-		// 保存失敗時に、配布ファイルの内容を含む SQL をエラーログへ出さない。
-		$previous = $wpdb->suppress_errors( true );
-		try {
-			return false !== $wpdb->replace(
-				$this->table,
-				array(
-					'package' => self::DOWNLOAD_PACKAGE,
-					'file_id' => '',
-					'details' => self::encode(
-						array(
-							'name'   => $name,
-							'format' => $format,
-						)
-					),
-					'payload' => $payload,
-				)
-			);
-		} finally {
-			$wpdb->suppress_errors( $previous );
-		}
-	}
-
-	public function delete_download(): bool {
-		global $wpdb;
-		return false !== $wpdb->delete(
-			$this->table,
-			array(
-				'package' => self::DOWNLOAD_PACKAGE,
-				'file_id' => '',
-			)
-		);
 	}
 
 	public function updated( string $package ): int {
