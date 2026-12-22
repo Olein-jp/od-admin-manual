@@ -8,7 +8,6 @@
 namespace OleinDesign\AdminManual;
 
 use DomainException;
-use finfo;
 use ZipArchive;
 
 final class Package {
@@ -105,27 +104,6 @@ final class Package {
 		} finally {
 			fclose( $stream );
 		}
-	}
-
-	public static function download_payload( string $temporary, string $format, int $limit ): string {
-		$payload = file_get_contents( $temporary, false, null, 0, $limit + 1 );
-		if ( false === $payload || '' === $payload || strlen( $payload ) > $limit ) {
-			throw new DomainException( 'download_upload' );
-		}
-		if ( 'zip' === $format && str_starts_with( $payload, "PK\x03\x04" ) ) {
-			$zip = new ZipArchive();
-			if ( true === $zip->open( $temporary, ZipArchive::RDONLY | ZipArchive::CHECKCONS ) ) {
-				$zip->close();
-				return $payload;
-			}
-		}
-		if ( 'pdf' === $format
-			&& preg_match( '/\A%PDF-[12]\.[0-9](?:\r|\n)/', $payload )
-			&& str_ends_with( rtrim( $payload, "\x00\t\n\f\r " ), '%%EOF' )
-			&& 'application/pdf' === ( new finfo( FILEINFO_MIME_TYPE ) )->buffer( $payload ) ) {
-			return $payload;
-		}
-		throw new DomainException( 'download_format' );
 	}
 
 	public function archive( string $temporary ): \Generator {

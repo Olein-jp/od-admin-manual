@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OD Admin Manual\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 13:55+0900\n"
+"POT-Creation-Date: 2026-12-16 10:05+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,29 +34,29 @@ msgstr ""
 msgid "OD Admin Manual could not create its database table."
 msgstr ""
 
-#: src/class-admin.php:61
+#: src/class-admin.php:55
 msgid ""
 "Enter a valid capability name. The previous viewing capability was kept."
 msgstr ""
 
-#: src/class-admin.php:68 src/class-admin.php:84
+#: src/class-admin.php:62 src/class-admin.php:78
 msgid "Site Manual"
 msgstr ""
 
-#: src/class-admin.php:71
+#: src/class-admin.php:65
 msgid "Manual"
 msgstr ""
 
-#: src/class-admin.php:72 templates/settings.php:49 templates/viewer.php:19
-#: templates/viewer.php:122
+#: src/class-admin.php:66 templates/settings.php:44 templates/viewer.php:19
+#: templates/viewer.php:115
 msgid "Manual Settings"
 msgstr ""
 
-#: src/class-admin.php:72
+#: src/class-admin.php:66
 msgid "Settings"
 msgstr ""
 
-#: src/class-admin.php:165 src/class-admin.php:361
+#: src/class-admin.php:161 src/class-admin.php:306
 msgid "You cannot manage this manual."
 msgstr ""
 
@@ -118,221 +118,161 @@ msgstr ""
 msgid "The manual could not be exported."
 msgstr ""
 
-#: templates/settings.php:29
-msgid "The download file was saved."
-msgstr ""
-
-#: templates/settings.php:30
-msgid "The download file was removed."
-msgstr ""
-
 #: templates/settings.php:31
-msgid "Choose one non-empty file within the download upload limit."
-msgstr ""
-
-#: templates/settings.php:32
-msgid "Choose a valid PDF or ZIP file with the matching extension."
-msgstr ""
-
-#: templates/settings.php:33
-msgid ""
-"The download file could not be saved or removed. Check the database and try "
-"again."
-msgstr ""
-
-#: templates/settings.php:36
 msgid "The title must be a string."
 msgstr ""
 
-#: templates/settings.php:37
+#: templates/settings.php:32
 msgid "The description must be a string."
 msgstr ""
 
-#: templates/settings.php:38
+#: templates/settings.php:33
 msgid "The updated value must be a string."
 msgstr ""
 
-#: templates/settings.php:39
+#: templates/settings.php:34
 msgid "The category must be a string."
 msgstr ""
 
-#: templates/settings.php:40
+#: templates/settings.php:35
 msgid "The page order must be a non-negative integer."
 msgstr ""
 
-#: templates/settings.php:41
+#: templates/settings.php:36
 msgid "The category order must be a non-negative integer."
 msgstr ""
 
-#: templates/settings.php:42
+#: templates/settings.php:37
 msgid "The capability is invalid. This page will be hidden."
 msgstr ""
 
-#: templates/settings.php:43
+#: templates/settings.php:38
 msgid "Conflicting category order. The smallest valid order will be used."
 msgstr ""
 
-#: templates/settings.php:44
+#: templates/settings.php:39
 msgid "An image is missing or its path is not allowed."
 msgstr ""
 
-#: templates/settings.php:45
+#: templates/settings.php:40
 msgid "A linked page or path is unavailable."
 msgstr ""
 
-#: templates/settings.php:57
+#: templates/settings.php:52
 msgid "Manage the manual"
 msgstr ""
 
-#: templates/settings.php:59
+#: templates/settings.php:54
 msgid "Pages"
 msgstr ""
 
-#: templates/settings.php:60
+#: templates/settings.php:55
 msgid "Images"
 msgstr ""
 
-#: templates/settings.php:61
+#: templates/settings.php:56
 msgid "Last import"
 msgstr ""
 
-#: templates/settings.php:68
+#: templates/settings.php:63
 msgid "Export a ZIP backup"
 msgstr ""
 
-#: templates/settings.php:72
+#: templates/settings.php:67
 msgid "Import"
 msgstr ""
 
-#: templates/settings.php:73
+#: templates/settings.php:68
 msgid ""
 "Upload a ZIP to replace the manual, or select Markdown files to add or "
 "update matching paths."
 msgstr ""
 
-#: templates/settings.php:75
+#: templates/settings.php:70
 msgid "Export a backup before replacing or updating the manual."
 msgstr ""
 
-#: templates/settings.php:80
+#: templates/settings.php:75
 msgid "Manual files"
 msgstr ""
 
 #. translators: %s: effective ZIP upload size.
-#: templates/settings.php:85
+#: templates/settings.php:80
 #, php-format
 msgid "Maximum ZIP upload: %s"
 msgstr ""
 
-#: templates/settings.php:88
+#: templates/settings.php:83
 msgid "Preview import"
 msgstr ""
 
-#: templates/settings.php:93
+#: templates/settings.php:88
 msgid "Import preview"
 msgstr ""
 
 #. translators: 1: pages added, 2: pages changed, 3: pages removed.
-#: templates/settings.php:97
+#: templates/settings.php:92
 #, php-format
 msgid "Added: %1$s · Changed: %2$s · Removed: %3$s"
 msgstr ""
 
-#: templates/settings.php:106
+#: templates/settings.php:101
 msgid "Warnings"
 msgstr ""
 
-#: templates/settings.php:117
+#: templates/settings.php:112
 msgid "Confirm import"
 msgstr ""
 
-#: templates/settings.php:122
-msgid "Download file"
-msgstr ""
-
-#: templates/settings.php:123
-msgid ""
-"Upload one PDF or a ZIP of PDFs that can be shared with everyone who can "
-"view the manual."
-msgstr ""
-
-#. translators: 1: download file name, 2: file format (PDF or ZIP).
-#: templates/settings.php:128
-#, php-format
-msgid "Current file: %1$s (%2$s)"
-msgstr ""
-
-#: templates/settings.php:135
-msgid "PDF or ZIP file"
-msgstr ""
-
-#. translators: %s: effective download file upload size.
-#: templates/settings.php:140
-#, php-format
-msgid "Maximum download file upload: %s"
-msgstr ""
-
-#: templates/settings.php:143
-msgid "Replace download file"
-msgstr ""
-
-#: templates/settings.php:143
-msgid "Save download file"
-msgstr ""
-
-#: templates/settings.php:149
-msgid "Remove download file"
-msgstr ""
-
-#: templates/settings.php:153
+#: templates/settings.php:117
 msgid "Display and permissions"
 msgstr ""
 
-#: templates/settings.php:158
+#: templates/settings.php:122
 msgid "Menu name"
 msgstr ""
 
-#: templates/settings.php:159
+#: templates/settings.php:123
 msgid "Manual title"
 msgstr ""
 
-#: templates/settings.php:160
+#: templates/settings.php:124
 msgid "Viewing capability"
 msgstr ""
 
-#: templates/settings.php:163
+#: templates/settings.php:127
 msgid "Show on-page contents"
 msgstr ""
 
-#: templates/settings.php:164
+#: templates/settings.php:128
 msgid "Show previous and next links"
 msgstr ""
 
-#: templates/settings.php:165
+#: templates/settings.php:129
 msgid "Show search"
 msgstr ""
 
-#: templates/settings.php:166
+#: templates/settings.php:130
 msgid "Show the last updated value"
 msgstr ""
 
-#: templates/settings.php:167
+#: templates/settings.php:131
 msgid "Delete manual data when uninstalling the plugin"
 msgstr ""
 
-#: templates/settings.php:177
+#: templates/settings.php:141
 msgid "Use edit_posts for authors and editors, or read to include subscribers."
 msgstr ""
 
-#: templates/settings.php:183
+#: templates/settings.php:147
 msgid "Options"
 msgstr ""
 
-#: templates/settings.php:195 templates/settings.php:200
+#: templates/settings.php:159 templates/settings.php:164
 msgid "Delete the manual"
 msgstr ""
 
-#: templates/settings.php:199
+#: templates/settings.php:163
 msgid "I confirm removal of all manual pages and images."
 msgstr ""
 
@@ -340,62 +280,54 @@ msgstr ""
 msgid "You cannot view this manual."
 msgstr ""
 
-#: templates/viewer.php:25
-msgid "Download PDF"
-msgstr ""
-
-#: templates/viewer.php:25
-msgid "Download ZIP"
-msgstr ""
-
-#: templates/viewer.php:32 templates/viewer.php:33
+#: templates/viewer.php:25 templates/viewer.php:26
 msgid "Search the manual"
 msgstr ""
 
-#: templates/viewer.php:34
+#: templates/viewer.php:27
 msgid "Search"
 msgstr ""
 
-#: templates/viewer.php:42
+#: templates/viewer.php:35
 msgid "Contents"
 msgstr ""
 
-#: templates/viewer.php:43
+#: templates/viewer.php:36
 msgid "Manual contents"
 msgstr ""
 
-#: templates/viewer.php:67
+#: templates/viewer.php:60
 msgid "Search results"
 msgstr ""
 
-#: templates/viewer.php:81
+#: templates/viewer.php:74
 msgid "No matching pages."
 msgstr ""
 
-#: templates/viewer.php:91
+#: templates/viewer.php:84
 msgid "Last updated"
 msgstr ""
 
-#: templates/viewer.php:96 templates/viewer.php:97
+#: templates/viewer.php:89 templates/viewer.php:90
 msgid "On this page"
 msgstr ""
 
-#: templates/viewer.php:110
+#: templates/viewer.php:103
 msgid "Adjacent manual pages"
 msgstr ""
 
-#: templates/viewer.php:112
+#: templates/viewer.php:105
 msgid "Previous page"
 msgstr ""
 
-#: templates/viewer.php:115
+#: templates/viewer.php:108
 msgid "Next page"
 msgstr ""
 
-#: templates/viewer.php:120
+#: templates/viewer.php:113
 msgid "There are no manual pages to display."
 msgstr ""
 
-#: templates/viewer.php:120
+#: templates/viewer.php:113
 msgid "This manual page is unavailable."
 msgstr ""

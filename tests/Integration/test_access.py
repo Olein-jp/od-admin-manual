@@ -110,6 +110,18 @@ class AccessIntegrationTest(unittest.TestCase):
         form = dict(self.admin.form("delete"), confirm_delete="1")
         self.assertIn(b"The manual was deleted", self.admin.request(POST, form)[2])
 
+    def test_distribution_routes_removed(self):
+        editor = Site("manual-editor", "manual-test-pass")
+        self.assertNotIn("od-admin-manual-download-file", self.admin.get(SETTINGS))
+        self.assertNotIn("od_admin_manual_download", editor.get(VIEWER))
+
+        path = POST + "?action=od_admin_manual_download"
+        for site in (self.admin, editor, self.anonymous):
+            self.assertEqual(400, site.request(path)[0])
+
+        for action in ("od_admin_manual_save_download", "od_admin_manual_delete_download"):
+            self.assertEqual(400, self.admin.request(POST, {"action": action})[0])
+
     def assert_image(self, site, allowed):
         status, headers, payload, _ = site.request(IMAGE_URL)
         self.assertEqual(200 if allowed else 404, status)

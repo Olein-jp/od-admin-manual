@@ -12,25 +12,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $messages = array(
-	'imported'         => __( 'The manual was imported.', 'od-admin-manual' ),
-	'deleted'          => __( 'The manual was deleted.', 'od-admin-manual' ),
-	'confirm_delete'   => __( 'Confirm deletion before continuing.', 'od-admin-manual' ),
-	'stale'            => __( 'The manual changed or the preview expired. Create a new preview and try again.', 'od-admin-manual' ),
-	'upload'           => __( 'Choose valid files within the upload limit.', 'od-admin-manual' ),
-	'archive'          => __( 'The ZIP archive could not be read or has invalid entries.', 'od-admin-manual' ),
-	'size'             => __( 'The package exceeds a file, size, or depth limit.', 'od-admin-manual' ),
-	'format'           => __( 'The package contains an unsupported file or image format.', 'od-admin-manual' ),
-	'path'             => __( 'The package contains an invalid or duplicate path.', 'od-admin-manual' ),
-	'read'             => __( 'A package file could not be read.', 'od-admin-manual' ),
-	'yaml'             => __( 'A Markdown file contains invalid YAML front matter.', 'od-admin-manual' ),
-	'empty'            => __( 'There are no Markdown pages in this package.', 'od-admin-manual' ),
-	'storage'          => __( 'The manual could not be saved. Check the database limits and try again.', 'od-admin-manual' ),
-	'export'           => __( 'The manual could not be exported.', 'od-admin-manual' ),
-	'download_saved'   => __( 'The download file was saved.', 'od-admin-manual' ),
-	'download_deleted' => __( 'The download file was removed.', 'od-admin-manual' ),
-	'download_upload'  => __( 'Choose one non-empty file within the download upload limit.', 'od-admin-manual' ),
-	'download_format'  => __( 'Choose a valid PDF or ZIP file with the matching extension.', 'od-admin-manual' ),
-	'download_storage' => __( 'The download file could not be saved or removed. Check the database and try again.', 'od-admin-manual' ),
+	'imported'       => __( 'The manual was imported.', 'od-admin-manual' ),
+	'deleted'        => __( 'The manual was deleted.', 'od-admin-manual' ),
+	'confirm_delete' => __( 'Confirm deletion before continuing.', 'od-admin-manual' ),
+	'stale'          => __( 'The manual changed or the preview expired. Create a new preview and try again.', 'od-admin-manual' ),
+	'upload'         => __( 'Choose valid files within the upload limit.', 'od-admin-manual' ),
+	'archive'        => __( 'The ZIP archive could not be read or has invalid entries.', 'od-admin-manual' ),
+	'size'           => __( 'The package exceeds a file, size, or depth limit.', 'od-admin-manual' ),
+	'format'         => __( 'The package contains an unsupported file or image format.', 'od-admin-manual' ),
+	'path'           => __( 'The package contains an invalid or duplicate path.', 'od-admin-manual' ),
+	'read'           => __( 'A package file could not be read.', 'od-admin-manual' ),
+	'yaml'           => __( 'A Markdown file contains invalid YAML front matter.', 'od-admin-manual' ),
+	'empty'          => __( 'There are no Markdown pages in this package.', 'od-admin-manual' ),
+	'storage'        => __( 'The manual could not be saved. Check the database limits and try again.', 'od-admin-manual' ),
+	'export'         => __( 'The manual could not be exported.', 'od-admin-manual' ),
 );
 $warnings = array(
 	'title'             => __( 'The title must be a string.', 'od-admin-manual' ),
@@ -49,7 +44,7 @@ $warnings = array(
 	<h1><?php esc_html_e( 'Manual Settings', 'od-admin-manual' ); ?></h1>
 	<?php settings_errors(); ?>
 	<?php if ( isset( $messages[ $message ] ) || ( '' !== $draft && ! $preview ) ) : ?>
-		<div class="notice <?php echo in_array( $message, array( 'imported', 'deleted', 'download_saved', 'download_deleted' ), true ) ? 'notice-success' : 'notice-error'; ?>">
+		<div class="notice <?php echo in_array( $message, array( 'imported', 'deleted' ), true ) ? 'notice-success' : 'notice-error'; ?>">
 			<p><?php echo esc_html( $messages[ $message ] ?? $messages['stale'] ); ?></p>
 		</div>
 	<?php endif; ?>
@@ -117,37 +112,6 @@ $warnings = array(
 				<?php submit_button( __( 'Confirm import', 'od-admin-manual' ) ); ?>
 			</form>
 		</section>
-	<?php endif; ?>
-
-	<h2><?php esc_html_e( 'Download file', 'od-admin-manual' ); ?></h2>
-	<p><?php esc_html_e( 'Upload one PDF or a ZIP of PDFs that can be shared with everyone who can view the manual.', 'od-admin-manual' ); ?></p>
-	<?php if ( $download ) : ?>
-		<p>
-			<?php
-			/* translators: 1: download file name, 2: file format (PDF or ZIP). */
-			printf( esc_html__( 'Current file: %1$s (%2$s)', 'od-admin-manual' ), esc_html( $download['name'] ), esc_html( strtoupper( $download['format'] ) ) );
-			?>
-		</p>
-	<?php endif; ?>
-	<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-		<input type="hidden" name="action" value="od_admin_manual_save_download">
-		<?php wp_nonce_field( 'od_admin_manual_save_download' ); ?>
-		<label for="od-admin-manual-download-file"><?php esc_html_e( 'PDF or ZIP file', 'od-admin-manual' ); ?></label>
-		<input type="file" id="od-admin-manual-download-file" name="manual_download" accept=".pdf,.zip" aria-describedby="od-admin-manual-download-limit" required>
-		<p class="description" id="od-admin-manual-download-limit">
-			<?php
-			/* translators: %s: effective download file upload size. */
-			printf( esc_html__( 'Maximum download file upload: %s', 'od-admin-manual' ), esc_html( size_format( $download_limit ) ) );
-			?>
-		</p>
-		<?php submit_button( $download ? __( 'Replace download file', 'od-admin-manual' ) : __( 'Save download file', 'od-admin-manual' ), 'secondary' ); ?>
-	</form>
-	<?php if ( $download ) : ?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="od_admin_manual_delete_download">
-			<?php wp_nonce_field( 'od_admin_manual_delete_download' ); ?>
-			<?php submit_button( __( 'Remove download file', 'od-admin-manual' ), 'delete' ); ?>
-		</form>
 	<?php endif; ?>
 
 	<h2><?php esc_html_e( 'Display and permissions', 'od-admin-manual' ); ?></h2>

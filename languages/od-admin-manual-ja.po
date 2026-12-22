@@ -2,8 +2,6 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: OD Admin Manual\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 13:55+0900\n"
 "PO-Revision-Date: 2026-12-16 10:00+0900\n"
 "Last-Translator: Koji Kuno\n"
 "Language-Team: Japanese\n"
@@ -22,37 +20,35 @@ msgid "Publish a private Markdown manual in the WordPress dashboard."
 msgstr "WordPress の管理画面で非公開の Markdown マニュアルを提供します。"
 
 #: od-admin-manual.php:78
-msgid ""
-"OD Admin Manual requires the zip, mbstring, and fileinfo PHP extensions."
+msgid "OD Admin Manual requires the zip, mbstring, and fileinfo PHP extensions."
 msgstr "OD Admin Manual には PHP 拡張の zip、mbstring、fileinfo が必要です。"
 
 #: od-admin-manual.php:81
 msgid "OD Admin Manual could not create its database table."
 msgstr "OD Admin Manual のデータベーステーブルを作成できませんでした。"
 
-#: src/class-admin.php:61
-msgid ""
-"Enter a valid capability name. The previous viewing capability was kept."
+#: src/class-admin.php:55
+msgid "Enter a valid capability name. The previous viewing capability was kept."
 msgstr "有効な権限名を入力してください。以前の閲覧権限を保持しました。"
 
-#: src/class-admin.php:68 src/class-admin.php:84
+#: src/class-admin.php:62 src/class-admin.php:78
 msgid "Site Manual"
 msgstr "運用マニュアル"
 
-#: src/class-admin.php:71
+#: src/class-admin.php:65
 msgid "Manual"
 msgstr "マニュアル"
 
-#: src/class-admin.php:72 templates/settings.php:49 templates/viewer.php:19
-#: templates/viewer.php:122
+#: src/class-admin.php:66 templates/settings.php:44 templates/viewer.php:19
+#: templates/viewer.php:115
 msgid "Manual Settings"
 msgstr "マニュアル設定"
 
-#: src/class-admin.php:72
+#: src/class-admin.php:66
 msgid "Settings"
 msgstr "設定"
 
-#: src/class-admin.php:165 src/class-admin.php:361
+#: src/class-admin.php:161 src/class-admin.php:306
 msgid "You cannot manage this manual."
 msgstr "このマニュアルを管理する権限がありません。"
 
@@ -69,12 +65,8 @@ msgid "Confirm deletion before continuing."
 msgstr "削除する場合は確認欄を選択してください。"
 
 #: templates/settings.php:18
-msgid ""
-"The manual changed or the preview expired. Create a new preview and try "
-"again."
-msgstr ""
-"マニュアルが更新されたか、プレビューの期限が切れました。プレビューを作り直し"
-"てください。"
+msgid "The manual changed or the preview expired. Create a new preview and try again."
+msgstr "マニュアルが更新されたか、プレビューの期限が切れました。プレビューを作り直してください。"
 
 #: templates/settings.php:19
 msgid "Choose valid files within the upload limit."
@@ -110,236 +102,165 @@ msgstr "パッケージに Markdown ページがありません。"
 
 #: templates/settings.php:27
 msgid "The manual could not be saved. Check the database limits and try again."
-msgstr ""
-"マニュアルを保存できませんでした。データベースの制限を確認してください。"
+msgstr "マニュアルを保存できませんでした。データベースの制限を確認してください。"
 
 #: templates/settings.php:28
 msgid "The manual could not be exported."
 msgstr "マニュアルをエクスポートできませんでした。"
 
-#: templates/settings.php:29
-msgid "The download file was saved."
-msgstr "配布ファイルを保存しました。"
-
-#: templates/settings.php:30
-msgid "The download file was removed."
-msgstr "配布ファイルを削除しました。"
-
 #: templates/settings.php:31
-msgid "Choose one non-empty file within the download upload limit."
-msgstr "配布ファイルの上限以内で、空でないファイルを1つ選んでください。"
-
-#: templates/settings.php:32
-msgid "Choose a valid PDF or ZIP file with the matching extension."
-msgstr "実際の形式と拡張子が一致する、有効な PDF または ZIP を選んでください。"
-
-#: templates/settings.php:33
-msgid ""
-"The download file could not be saved or removed. Check the database and try "
-"again."
-msgstr ""
-"配布ファイルを保存または削除できませんでした。データベースを確認してやり直し"
-"てください。"
-
-#: templates/settings.php:36
 msgid "The title must be a string."
 msgstr "タイトルは文字列で指定してください。"
 
-#: templates/settings.php:37
+#: templates/settings.php:32
 msgid "The description must be a string."
 msgstr "概要は文字列で指定してください。"
 
-#: templates/settings.php:38
+#: templates/settings.php:33
 msgid "The updated value must be a string."
 msgstr "更新日は文字列で指定してください。"
 
-#: templates/settings.php:39
+#: templates/settings.php:34
 msgid "The category must be a string."
 msgstr "カテゴリーは文字列で指定してください。"
 
-#: templates/settings.php:40
+#: templates/settings.php:35
 msgid "The page order must be a non-negative integer."
 msgstr "ページの表示順は0以上の整数で指定してください。"
 
-#: templates/settings.php:41
+#: templates/settings.php:36
 msgid "The category order must be a non-negative integer."
 msgstr "カテゴリーの表示順は0以上の整数で指定してください。"
 
-#: templates/settings.php:42
+#: templates/settings.php:37
 msgid "The capability is invalid. This page will be hidden."
 msgstr "無効な権限です。このページは表示されません。"
 
-#: templates/settings.php:43
+#: templates/settings.php:38
 msgid "Conflicting category order. The smallest valid order will be used."
 msgstr "カテゴリーの表示順が競合しています。有効な最小値を使います。"
 
-#: templates/settings.php:44
+#: templates/settings.php:39
 msgid "An image is missing or its path is not allowed."
 msgstr "画像が見つからないか、許可されていないパスです。"
 
-#: templates/settings.php:45
+#: templates/settings.php:40
 msgid "A linked page or path is unavailable."
 msgstr "リンク先のページまたはパスを利用できません。"
 
-#: templates/settings.php:57
+#: templates/settings.php:52
 msgid "Manage the manual"
 msgstr "マニュアルの管理"
 
-#: templates/settings.php:59
+#: templates/settings.php:54
 msgid "Pages"
 msgstr "ページ数"
 
-#: templates/settings.php:60
+#: templates/settings.php:55
 msgid "Images"
 msgstr "画像数"
 
-#: templates/settings.php:61
+#: templates/settings.php:56
 msgid "Last import"
 msgstr "最終インポート"
 
-#: templates/settings.php:68
+#: templates/settings.php:63
 msgid "Export a ZIP backup"
 msgstr "ZIP バックアップをエクスポート"
 
-#: templates/settings.php:72
+#: templates/settings.php:67
 msgid "Import"
 msgstr "インポート"
 
-#: templates/settings.php:73
-msgid ""
-"Upload a ZIP to replace the manual, or select Markdown files to add or "
-"update matching paths."
-msgstr ""
-"マニュアル一式を置き換える場合は ZIP を選択します。既存ページの更新・追加に"
-"は Markdown ファイルを選択します。"
+#: templates/settings.php:68
+msgid "Upload a ZIP to replace the manual, or select Markdown files to add or update matching paths."
+msgstr "マニュアル一式を置き換える場合は ZIP を選択します。既存ページの更新・追加には Markdown ファイルを選択します。"
 
-#: templates/settings.php:75
+#: templates/settings.php:70
 msgid "Export a backup before replacing or updating the manual."
 msgstr "マニュアルを置換・更新する前にバックアップをエクスポートしてください。"
 
-#: templates/settings.php:80
+#: templates/settings.php:75
 msgid "Manual files"
 msgstr "マニュアルファイル"
 
 #. translators: %s: effective ZIP upload size.
-#: templates/settings.php:85
+#: templates/settings.php:80
 #, php-format
 msgid "Maximum ZIP upload: %s"
 msgstr "ZIP アップロードの上限 %s"
 
-#: templates/settings.php:88
+#: templates/settings.php:83
 msgid "Preview import"
 msgstr "インポートをプレビュー"
 
-#: templates/settings.php:93
+#: templates/settings.php:88
 msgid "Import preview"
 msgstr "インポートのプレビュー"
 
 #. translators: 1: pages added, 2: pages changed, 3: pages removed.
-#: templates/settings.php:97
+#: templates/settings.php:92
 #, php-format
 msgid "Added: %1$s · Changed: %2$s · Removed: %3$s"
 msgstr "追加 %1$s 件・変更 %2$s 件・削除 %3$s 件"
 
-#: templates/settings.php:106
+#: templates/settings.php:101
 msgid "Warnings"
 msgstr "警告"
 
-#: templates/settings.php:117
+#: templates/settings.php:112
 msgid "Confirm import"
 msgstr "インポートを確定"
 
-#: templates/settings.php:122
-msgid "Download file"
-msgstr "配布ファイル"
-
-#: templates/settings.php:123
-msgid ""
-"Upload one PDF or a ZIP of PDFs that can be shared with everyone who can "
-"view the manual."
-msgstr ""
-"マニュアルを閲覧できる全員に配ってよい PDF、または PDF をまとめた ZIP を1つ登"
-"録してください。"
-
-#. translators: 1: download file name, 2: file format (PDF or ZIP).
-#: templates/settings.php:128
-#, php-format
-msgid "Current file: %1$s (%2$s)"
-msgstr "登録済みのファイルは %1$s（%2$s）です。"
-
-#: templates/settings.php:135
-msgid "PDF or ZIP file"
-msgstr "PDF または ZIP ファイル"
-
-#. translators: %s: effective download file upload size.
-#: templates/settings.php:140
-#, php-format
-msgid "Maximum download file upload: %s"
-msgstr "配布ファイルのアップロード上限は %s です。"
-
-#: templates/settings.php:143
-msgid "Replace download file"
-msgstr "配布ファイルを差し替え"
-
-#: templates/settings.php:143
-msgid "Save download file"
-msgstr "配布ファイルを登録"
-
-#: templates/settings.php:149
-msgid "Remove download file"
-msgstr "配布ファイルを削除"
-
-#: templates/settings.php:153
+#: templates/settings.php:117
 msgid "Display and permissions"
 msgstr "表示と権限"
 
-#: templates/settings.php:158
+#: templates/settings.php:122
 msgid "Menu name"
 msgstr "メニュー名"
 
-#: templates/settings.php:159
+#: templates/settings.php:123
 msgid "Manual title"
 msgstr "マニュアル画面のタイトル"
 
-#: templates/settings.php:160
+#: templates/settings.php:124
 msgid "Viewing capability"
 msgstr "閲覧に必要な権限"
 
-#: templates/settings.php:163
+#: templates/settings.php:127
 msgid "Show on-page contents"
 msgstr "ページ内目次を表示"
 
-#: templates/settings.php:164
+#: templates/settings.php:128
 msgid "Show previous and next links"
 msgstr "前後のページへのリンクを表示"
 
-#: templates/settings.php:165
+#: templates/settings.php:129
 msgid "Show search"
 msgstr "検索を表示"
 
-#: templates/settings.php:166
+#: templates/settings.php:130
 msgid "Show the last updated value"
 msgstr "更新日を表示"
 
-#: templates/settings.php:167
+#: templates/settings.php:131
 msgid "Delete manual data when uninstalling the plugin"
 msgstr "プラグインの削除時にマニュアルデータを削除"
 
-#: templates/settings.php:177
+#: templates/settings.php:141
 msgid "Use edit_posts for authors and editors, or read to include subscribers."
-msgstr ""
-"投稿者や編集者に許可するには edit_posts を、購読者を含めるには read を指定し"
-"ます。"
+msgstr "投稿者や編集者に許可するには edit_posts を、購読者を含めるには read を指定します。"
 
-#: templates/settings.php:183
+#: templates/settings.php:147
 msgid "Options"
 msgstr "設定項目"
 
-#: templates/settings.php:195 templates/settings.php:200
+#: templates/settings.php:159 templates/settings.php:164
 msgid "Delete the manual"
 msgstr "マニュアルを削除"
 
-#: templates/settings.php:199
+#: templates/settings.php:163
 msgid "I confirm removal of all manual pages and images."
 msgstr "すべてのマニュアルページと画像を削除します。"
 
@@ -347,62 +268,54 @@ msgstr "すべてのマニュアルページと画像を削除します。"
 msgid "You cannot view this manual."
 msgstr "このマニュアルを閲覧する権限がありません。"
 
-#: templates/viewer.php:25
-msgid "Download PDF"
-msgstr "PDFをダウンロード"
-
-#: templates/viewer.php:25
-msgid "Download ZIP"
-msgstr "ZIPをダウンロード"
-
-#: templates/viewer.php:32 templates/viewer.php:33
+#: templates/viewer.php:25 templates/viewer.php:26
 msgid "Search the manual"
 msgstr "マニュアルを検索"
 
-#: templates/viewer.php:34
+#: templates/viewer.php:27
 msgid "Search"
 msgstr "検索"
 
-#: templates/viewer.php:42
+#: templates/viewer.php:35
 msgid "Contents"
 msgstr "目次"
 
-#: templates/viewer.php:43
+#: templates/viewer.php:36
 msgid "Manual contents"
 msgstr "マニュアル全体の目次"
 
-#: templates/viewer.php:67
+#: templates/viewer.php:60
 msgid "Search results"
 msgstr "検索結果"
 
-#: templates/viewer.php:81
+#: templates/viewer.php:74
 msgid "No matching pages."
 msgstr "該当するページがありません。"
 
-#: templates/viewer.php:91
+#: templates/viewer.php:84
 msgid "Last updated"
 msgstr "更新日"
 
-#: templates/viewer.php:96 templates/viewer.php:97
+#: templates/viewer.php:89 templates/viewer.php:90
 msgid "On this page"
 msgstr "このページの目次"
 
-#: templates/viewer.php:110
+#: templates/viewer.php:103
 msgid "Adjacent manual pages"
 msgstr "前後のマニュアルページ"
 
-#: templates/viewer.php:112
+#: templates/viewer.php:105
 msgid "Previous page"
 msgstr "前のページ"
 
-#: templates/viewer.php:115
+#: templates/viewer.php:108
 msgid "Next page"
 msgstr "次のページ"
 
-#: templates/viewer.php:120
+#: templates/viewer.php:113
 msgid "There are no manual pages to display."
 msgstr "表示できるマニュアルページがありません。"
 
-#: templates/viewer.php:120
+#: templates/viewer.php:113
 msgid "This manual page is unavailable."
 msgstr "このマニュアルページは閲覧できません。"
