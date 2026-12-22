@@ -9,7 +9,7 @@
     "ext-mbstring": "*",
     "ext-zip": "*",
     "inc2734/wp-github-plugin-updater": "^3.1.20",
-    "league/commonmark": "^2.10.12",
+    "league/commonmark": "^2.11.1",
     "symfony/yaml": "^7.4"
   },
   "require-dev": {
